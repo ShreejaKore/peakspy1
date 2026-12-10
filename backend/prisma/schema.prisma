@@ -1,0 +1,203 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// -----------------------------------------------------------------------------
+// 1. User Model
+// Core authentication and user account details.
+// -----------------------------------------------------------------------------
+model User {
+  id                String          @id @default(uuid())
+  phoneNumber       String          @unique
+  role              String          // "LEARNER" | "VOLUNTEER" | "ADMIN"
+  preferredLanguage String          // "KN" (Kannada) | "HI" (Hindi) | "TA" (Tamil) | "EN" (English)
+  picturePinHash    String?
+  passwordHash      String?
+  createdAt         DateTime        @default(now())
+
+  // Relationships
+  learnerProfile    LearnerProfile?
+  markedAttendance  AttendanceLog[] @relation("MarkedByVolunteer")
+}
+
+// -----------------------------------------------------------------------------
+// 2. LearnerProfile Model
+// Demographic, contextual, subject levels, and enrollment preferences.
+// -----------------------------------------------------------------------------
+model LearnerProfile {
+  id                   String                 @id @default(uuid())
+  userId               String                 @unique
+  fullName             String
+  age                  Int
+  ageCohort            String                 // "YOUNG_ADULT" (18-35), "MIDDLE_AGED" (36-55), "SENIOR" (56+)
+  occupationContext    String                 // e.g. "Farmer", "Homemaker", "Artisan", "Daily Wage", "Vendor"
+  preferredGuide       String                 // "FEMALE" | "MALE"
+  
+  // Subject-wise Starting Levels (JSON string: { "LITERACY": "LEVEL_1", "NUMERACY": "LEVEL_2", "DIGITAL": "LEVEL_1" })
+  subjectLevels        String                 @default("{\"LITERACY\":\"LEVEL_1\",\"NUMERACY\":\"LEVEL_1\",\"DIGITAL\":\"LEVEL_1\"}")
+  
+  // Selected Subjects Chosen by Learner (JSON string: ["LITERACY", "DIGITAL"])
+  selectedSubjects     String                 @default("[\"LITERACY\"]")
+  
+  // Learner Declared Goals & Preferences (JSON string: { "wantEnglish": true, "handleMoney": true, "usePhone": false })
+  goalsAndInterests    String                 @default("{}")
+  
+  // General baseline level for backward compatibility
+  baselineLevel        String                 @default("LEVEL_1_BEGINNER")
+  
+  weeklyHours          Float                  @default(5.0)
+  slotPreference       String                 @default("MORNING") // "MORNING", "AFTERNOON", "EVENING"
+  villageName          String
+
+  // Relationships
+  user                 User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  timetableSlots       TimetableSlot[]
+  streakLog            StreakLog?
+  quizAttempts         QuizAttempt[]
+  attendanceLogs       AttendanceLog[]
+  milestones           CompetencyMilestone[]
+}
+
+// -----------------------------------------------------------------------------
+// 3. TimetableSlot Model
+// Scheduled learning periods allocated strictly for selected subjects.
+// -----------------------------------------------------------------------------
+model TimetableSlot {
+  id             String         @id @default(uuid())
+  profileId      String
+  dayOfWeek      String         // "MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"
+  subjectCode    String         // "LITERACY" | "NUMERACY" | "DIGITAL"
+  startTime      String         // e.g. "07:00"
+  endTime        String         // e.g. "07:45"
+  durationMins   Int            @default(45)
+  isCompleted    Boolean        @default(false)
+
+  // Relationships
+  profile        LearnerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+// -----------------------------------------------------------------------------
+// 4. StreakLog Model
+// Daily active learning consistency and forgiveness tokens.
+// -----------------------------------------------------------------------------
+model StreakLog {
+  id                   String         @id @default(uuid())
+  profileId            String         @unique
+  currentStreak        Int            @default(0)
+  maxStreak            Int            @default(0)
+  lastActiveDate       DateTime       @default(now())
+  graceTokensRemaining Int            @default(2)
+  graceWindowStart     DateTime       @default(now())
+  milestoneBadges      String         // JSON string: e.g. ["7_DAY", "14_DAY", "21_DAY"]
+
+  // Relationships
+  profile              LearnerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+// -----------------------------------------------------------------------------
+// 5. Lesson Model
+// Curated bite-sized lessons with practical local contexts and sequence orders.
+// -----------------------------------------------------------------------------
+model Lesson {
+  id                String         @id @default(uuid())
+  subjectCode       String         // "LITERACY" | "NUMERACY" | "DIGITAL"
+  level             String         // "LEVEL_1" (Beginner) | "LEVEL_2" (Intermediate) | "LEVEL_3" (Advanced)
+  sequenceOrder     Int            // 1 through 10 (or higher)
+  title             String
+  realWorldContext  String         // e.g. "MARKET", "HEALTH", "FAMILY", "WORK", "DIGITAL_SAFETY"
+  videoUrl          String
+  recapSummaryText  String
+
+  // Relationships
+  quizQuestions     QuizQuestion[]
+  quizAttempts      QuizAttempt[]
+}
+
+// -----------------------------------------------------------------------------
+// 6. QuizQuestion Model
+// Interactive formative assessments with audio prompt tags and checkpoint groups.
+// -----------------------------------------------------------------------------
+model QuizQuestion {
+  id               String   @id @default(uuid())
+  lessonId         String?
+  subjectCode      String   @default("LITERACY") // "LITERACY" | "NUMERACY" | "DIGITAL"
+  checkpointGroup  Int?
+  isCheckpoint     Boolean  @default(false)
+  questionText     String
+  audioPromptKey   String   // audio asset lookup key
+  optionsJson      String   // JSON string: array of options with id and text
+  correctOptionId  String
+
+  // Relationships
+  lesson           Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+}
+
+// -----------------------------------------------------------------------------
+// 7. QuizAttempt Model
+// Learner test submissions and recap checks.
+// -----------------------------------------------------------------------------
+model QuizAttempt {
+  id              String         @id @default(uuid())
+  profileId       String
+  lessonId        String?
+  subjectCode     String?
+  checkpointGroup Int?
+  score           Int
+  totalQuestions  Int
+  recapViewed     Boolean        @default(false)
+  completedAt     DateTime       @default(now())
+
+  // Relationships
+  profile         LearnerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  lesson          Lesson?        @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+}
+
+// -----------------------------------------------------------------------------
+// 8. AttendanceLog Model
+// Attendance record marked by community field workers or self-check-ins.
+// -----------------------------------------------------------------------------
+model AttendanceLog {
+  id          String         @id @default(uuid())
+  profileId   String
+  markedById  String
+  sessionDate DateTime       @default(now())
+  status      String         // "PRESENT" | "ABSENT" | "EXCUSED"
+  remarks     String?
+
+  // Relationships
+  profile     LearnerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  markedBy    User           @relation("MarkedByVolunteer", fields: [markedById], references: [id])
+}
+
+// -----------------------------------------------------------------------------
+// 9. CompetencyMilestone Model
+// Functional literacy/numeracy competencies certified on the learner roadmap.
+// -----------------------------------------------------------------------------
+model CompetencyMilestone {
+  id            String         @id @default(uuid())
+  profileId     String
+  category      String         // e.g. "SIGN_NAME", "READ_BUS_BOARD", "CALCULATE_CHANGE", "UPI_PAYMENT"
+  isAchieved    Boolean        @default(false)
+  certifiedById String?
+  achievedDate  DateTime?
+
+  // Relationships
+  profile       LearnerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+// -----------------------------------------------------------------------------
+// 10. MotivationTemplate Model
+// Master repository of age-cohort and livelihood contextualized audio vignettes.
+// -----------------------------------------------------------------------------
+model MotivationTemplate {
+  id            String         @id @default(uuid())
+  ageCohort     String         // "56+", "36-55", "18-35"
+  contextTag    String         // "FAMILY", "HEALTH", "MARKET", "WORK", "DIGITAL"
+  promptText    String
+  audioAssetUrl String?
+}
