@@ -6,8 +6,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.models import init_db
-from app.routers import mascot
+from app.models import SessionLocal, init_db
+import app.models_tracker  # noqa: F401 - registers tracker ORM tables on Base.metadata
+from app.routers import mascot, tracker
+from app.seed import seed_demo_data
 from app.services.speech_router import speech_router
 
 # Ensure static audio directory exists
@@ -18,8 +20,13 @@ AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initializes database tables on startup and cleans up network clients on shutdown."""
+    """Initializes database tables on startup, seeds demo data, and cleans up network clients on shutdown."""
     init_db()
+    db = SessionLocal()
+    try:
+        seed_demo_data(db)
+    finally:
+        db.close()
     yield
     await speech_router.close()
 
@@ -49,6 +56,7 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 # Register Routers
 app.include_router(mascot.router)
+app.include_router(tracker.router)
 
 
 @app.get("/health", tags=["System"])
