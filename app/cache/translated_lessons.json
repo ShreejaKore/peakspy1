@@ -1,0 +1,263 @@
+{
+  "hi::World 1: Sunny Meadow": "विश्व 1: सनी मीडो",
+  "hi::School Circulars, Exam Dates & Report Cards": "स्कूल परिपत्र, परीक्षा तिथियां और रिपोर्ट कार्ड",
+  "hi::SLIDE 1 OF 4 • REAL-LIFE CONCEPT": "4 में से 1 स्लाइड • वास्तविक जीवन की अवधारणा",
+  "hi::PTM • EXAM DATE • ATTENDANCE %": "पीटीएम • परीक्षा तिथि • उपस्थिति %",
+  "hi::Why this matters: School Circulars, Exam Dates & Report Cards helps you handle daily tasks independently.": "यह क्यों मायने रखता है: स्कूल परिपत्र, परीक्षा तिथियां और रिपोर्ट कार्ड आपको दैनिक कार्यों को स्वतंत्र रूप से संभालने में मदद करते हैं।",
+  "LESSON::hi::READING_WRITING_LESSON_1::School Circulars, Exam Dates & Report Cards": {
+    "lesson_id": "READING_WRITING_LESSON_1",
+    "target_lang": "hi",
+    "world_title": "विश्व 1: सनी मीडो",
+    "lesson_title": "स्कूल परिपत्र, परीक्षा तिथियां और रिपोर्ट कार्ड",
+    "real_world_scenario": "",
+    "slides": [
+      {
+        "label": "4 में से 1 स्लाइड • वास्तविक जीवन की अवधारणा",
+        "callout": "पीटीएम • परीक्षा तिथि • उपस्थिति %",
+        "heading": "स्कूल परिपत्र, परीक्षा तिथियां और रिपोर्ट कार्ड",
+        "body": "यह क्यों मायने रखता है: स्कूल परिपत्र, परीक्षा तिथियां और रिपोर्ट कार्ड आपको दैनिक कार्यों को स्वतंत्र रूप से संभालने में मदद करते हैं।"
+      }
+    ],
+    "quiz_questions": []
+  },
+  "hi::Here is a simple tip on School Circulars: Check exam dates carefully": "यहां स्कूल परिपत्रों पर एक सरल युक्ति दी गई है: परीक्षा तिथियों को ध्यान से जांचें",
+  "kn::School Circulars, Exam Dates & Report Cards": "ಶಾಲಾ ಸುತ್ತೋಲೆಗಳು, ಪರೀಕ್ಷಾ ದಿನಾಂಕಗಳು ಮತ್ತು ವರದಿ ಕಾರ್ಡ್‌ಗಳು",
+  "kn::Household Electricity, Water & Gas Bills": "ಮನೆಯ ವಿದ್ಯುತ್, ನೀರು ಮತ್ತು ಅನಿಲ ಬಿಲ್‌ಗಳು",
+  "kn::Ration Card & Welfare Scheme Notices": "ರೇಷನ್ ಕಾರ್ಡ್ ಮತ್ತು ಕಲ್ಯಾಣ ಯೋಜನೆ ಸೂಚನೆಗಳು",
+  "kn::Grocery Packaging (MRP, Net Wt, Best Before)": "ಕಿರಾಣಿ ಪ್ಯಾಕೇಜಿಂಗ್ (MRP, ನೆಟ್ Wt, ಬೆಸ್ಟ್ ಮೊದಲು)",
+  "kn::Bank Deposit & Withdrawal Slips": "ಬ್ಯಾಂಕ್ ಠೇವಣಿ ಮತ್ತು ಹಿಂತೆಗೆದುಕೊಳ್ಳುವ ಚೀಟಿಗಳು",
+  "kn::Clinic Prescriptions & Lab Token Slips": "ಕ್ಲಿನಿಕ್ ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್‌ಗಳು ಮತ್ತು ಲ್ಯಾಬ್ ಟೋಕನ್ ಸ್ಲಿಪ್‌ಗಳು",
+  "kn::Writing Your Full Address & Contact Card": "ನಿಮ್ಮ ಪೂರ್ಣ ವಿಳಾಸ ಮತ್ತು ಸಂಪರ್ಕ ಕಾರ್ಡ್ ಬರೆಯುವುದು",
+  "kn::Property & Tax Receipt Fields": "ಆಸ್ತಿ ಮತ್ತು ತೆರಿಗೆ ರಶೀದಿ ಕ್ಷೇತ್ರಗಳು",
+  "kn::World 1: Sunny Meadow": "ವಿಶ್ವ 1: ಸನ್ನಿ ಹುಲ್ಲುಗಾವಲು",
+  "kn::Circular: \"PTM Saturday 10 AM — Bring Report Card\".": "ಸುತ್ತೋಲೆ: \"PTM ಶನಿವಾರ 10 AM — ರಿಪೋರ್ಟ್ ಕಾರ್ಡ್ ತನ್ನಿ\".",
+  "kn::Slide 1 of 4 • Real-Life Concept": "4 ರಲ್ಲಿ 1 ಸ್ಲೈಡ್ • ನಿಜ ಜೀವನದ ಪರಿಕಲ್ಪನೆ",
+  "kn::PTM • Exam Date • Attendance %": "PTM • ಪರೀಕ್ಷಾ ದಿನಾಂಕ • ಹಾಜರಾತಿ %",
+  "kn::Why this matters: School Circulars, Exam Dates & Report Cards helps you handle daily tasks independently.": "ಇದು ಏಕೆ ಮುಖ್ಯವಾಗಿದೆ: ಶಾಲಾ ಸುತ್ತೋಲೆಗಳು, ಪರೀಕ್ಷಾ ದಿನಾಂಕಗಳು ಮತ್ತು ವರದಿ ಕಾರ್ಡ್‌ಗಳು ದೈನಂದಿನ ಕಾರ್ಯಗಳನ್ನು ಸ್ವತಂತ್ರವಾಗಿ ನಿರ್ವಹಿಸಲು ನಿಮಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ.",
+  "kn::Slide 2 of 4 • Step-by-Step Rules": "4 ರಲ್ಲಿ 2 ಸ್ಲೈಡ್ • ಹಂತ-ಹಂತದ ನಿಯಮಗಳು",
+  "kn::Check Date & Time at top": "ಮೇಲ್ಭಾಗದಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಪರಿಶೀಲಿಸಿ",
+  "kn::3 Key Rules to Remember": "ನೆನಪಿಡುವ 3 ಪ್ರಮುಖ ನಿಯಮಗಳು",
+  "kn::Check Date & Time at top  •  Read Teacher Remarks  •  Sign & return slip on time": "ಮೇಲ್ಭಾಗದಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಪರಿಶೀಲಿಸಿ • ಶಿಕ್ಷಕರ ಟೀಕೆಗಳನ್ನು ಓದಿ • ಸಮಯಕ್ಕೆ ಸಹಿ ಮಾಡಿ ಮತ್ತು ಸ್ಲಿಪ್ ಹಿಂತಿರುಗಿ",
+  "kn::Slide 3 of 4 • Worked Example": "4 ರಲ್ಲಿ 3 ಸ್ಲೈಡ್ • ಕೆಲಸ ಮಾಡಿದ ಉದಾಹರಣೆ",
+  "kn::Practice Case": "ಅಭ್ಯಾಸ ಪ್ರಕರಣ",
+  "kn::Real-World Example": "ನೈಜ-ಪ್ರಪಂಚದ ಉದಾಹರಣೆ",
+  "kn::Slide 4 of 4 • Watch Out!": "4 ರಲ್ಲಿ 4 ಸ್ಲೈಡ್ • ಗಮನಿಸಿ!",
+  "kn::Safety Tip": "ಸುರಕ್ಷತಾ ಸಲಹೆ",
+  "kn::Common Mistake to Avoid": "ತಪ್ಪಿಸಲು ಸಾಮಾನ್ಯ ತಪ್ಪು",
+  "kn::Do not miss scholarship or exam form deadlines.": "ವಿದ್ಯಾರ್ಥಿವೇತನ ಅಥವಾ ಪರೀಕ್ಷೆಯ ಫಾರ್ಮ್ ಗಡುವನ್ನು ಕಳೆದುಕೊಳ್ಳಬೇಡಿ.",
+  "kn::1. In \"School Circulars, Exam Dates & Report Cards\", what is the key rule: \"Check Date & Time at top\"?": "1. \"ಶಾಲಾ ಸುತ್ತೋಲೆಗಳು, ಪರೀಕ್ಷಾ ದಿನಾಂಕಗಳು ಮತ್ತು ವರದಿ ಕಾರ್ಡ್‌ಗಳು\", ಪ್ರಮುಖ ನಿಯಮ ಯಾವುದು: \"ಮೇಲಿನ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಪರಿಶೀಲಿಸಿ\"?",
+  "kn::Spot on! Check Date & Time at top.": "ಸ್ಪಾಟ್ ಆನ್! ಮೇಲ್ಭಾಗದಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಪರಿಶೀಲಿಸಿ.",
+  "kn::Ignore it completely": "ಅದನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ನಿರ್ಲಕ್ಷಿಸಿ",
+  "kn::Not quite—remember: Check Date & Time at top.": "ಸಾಕಷ್ಟು ಅಲ್ಲ-ನೆನಪಿಡಿ: ಮೇಲ್ಭಾಗದಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಪರಿಶೀಲಿಸಿ.",
+  "kn::Only for office staff": "ಕಚೇರಿ ಸಿಬ್ಬಂದಿಗೆ ಮಾತ್ರ",
+  "kn::This is for everyone: Check Date & Time at top.": "ಇದು ಪ್ರತಿಯೊಬ್ಬರಿಗೂ ಆಗಿದೆ: ಮೇಲ್ಭಾಗದಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಪರಿಶೀಲಿಸಿ.",
+  "kn::None of the above": "ಮೇಲಿನ ಯಾವುದೂ ಅಲ್ಲ",
+  "kn::The right rule is: Check Date & Time at top.": "ಸರಿಯಾದ ನಿಯಮವೆಂದರೆ: ಮೇಲ್ಭಾಗದಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಪರಿಶೀಲಿಸಿ.",
+  "kn::2. Which practical rule from \"School Circulars, Exam Dates & Report Cards\" is correct?": "2. \"ಶಾಲಾ ಸುತ್ತೋಲೆಗಳು, ಪರೀಕ್ಷಾ ದಿನಾಂಕಗಳು ಮತ್ತು ವರದಿ ಕಾರ್ಡ್‌ಗಳಿಂದ\" ಯಾವ ಪ್ರಾಯೋಗಿಕ ನಿಯಮವು ಸರಿಯಾಗಿದೆ?",
+  "kn::Guess without checking": "ಪರಿಶೀಲಿಸದೆಯೇ ಊಹಿಸಿ",
+  "kn::Always follow: Read Teacher Remarks.": "ಯಾವಾಗಲೂ ಅನುಸರಿಸಿ: ಶಿಕ್ಷಕರ ಟೀಕೆಗಳನ್ನು ಓದಿ.",
+  "kn::Read Teacher Remarks": "ಶಿಕ್ಷಕರ ಟಿಪ್ಪಣಿಗಳನ್ನು ಓದಿ",
+  "kn::Well done! Read Teacher Remarks is right.": "ಚೆನ್ನಾಗಿದೆ! ಶಿಕ್ಷಕರ ಟೀಕೆಗಳನ್ನು ಸರಿಯಾಗಿ ಓದಿ.",
+  "kn::Ask a stranger to decide": "ನಿರ್ಧರಿಸಲು ಅಪರಿಚಿತರನ್ನು ಕೇಳಿ",
+  "kn::You can do it yourself: Read Teacher Remarks.": "ನೀವೇ ಅದನ್ನು ಮಾಡಬಹುದು: ಶಿಕ್ಷಕರ ಟೀಕೆಗಳನ್ನು ಓದಿ.",
+  "kn::Pay extra without asking": "ಕೇಳದೆ ಹೆಚ್ಚುವರಿ ಪಾವತಿಸಿ",
+  "kn::Remember: Read Teacher Remarks.": "ನೆನಪಿಡಿ: ಶಿಕ್ಷಕರ ಟಿಪ್ಪಣಿಗಳನ್ನು ಓದಿ.",
+  "kn::3. Real-world check: Circular: \"PTM Saturday 10 AM — Bring Report Card\". What should you do?": "3. ರಿಯಲ್ ವರ್ಲ್ಡ್ ಚೆಕ್: ಸುತ್ತೋಲೆ: \"PTM ಶನಿವಾರ 10 AM — ರಿಪೋರ್ಟ್ ಕಾರ್ಡ್ ತನ್ನಿ\". ನೀವು ಏನು ಮಾಡಬೇಕು?",
+  "kn::Walk away without checking": "ಪರಿಶೀಲಿಸದೆ ಹೊರನಡೆ",
+  "kn::Check carefully: Circular: \"PTM Saturday 10 AM — Bring Report Card\".": "ಎಚ್ಚರಿಕೆಯಿಂದ ಪರಿಶೀಲಿಸಿ: ಸುತ್ತೋಲೆ: \"PTM ಶನಿವಾರ 10 AM — ವರದಿ ಕಾರ್ಡ್ ತನ್ನಿ\".",
+  "kn::Throw away the receipt": "ರಸೀದಿಯನ್ನು ಎಸೆಯಿರಿ",
+  "kn::Keep details safe! Circular: \"PTM Saturday 10 AM — Bring Report Card\".": "ವಿವರಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿರಿಸಿಕೊಳ್ಳಿ! ಸುತ್ತೋಲೆ: \"PTM ಶನಿವಾರ 10 AM — ರಿಪೋರ್ಟ್ ಕಾರ್ಡ್ ತನ್ನಿ\".",
+  "kn::Verify \"PTM\" carefully": "\"PTM\" ಅನ್ನು ಎಚ್ಚರಿಕೆಯಿಂದ ಪರಿಶೀಲಿಸಿ",
+  "kn::Excellent! Checking PTM keeps you safe.": "ಅತ್ಯುತ್ತಮ! PTM ಅನ್ನು ಪರಿಶೀಲಿಸುವುದು ನಿಮ್ಮನ್ನು ಸುರಕ್ಷಿತವಾಗಿರಿಸುತ್ತದೆ.",
+  "kn::Share your private PIN": "ನಿಮ್ಮ ಖಾಸಗಿ ಪಿನ್ ಅನ್ನು ಹಂಚಿಕೊಳ್ಳಿ",
+  "kn::Never share PINs! Check PTM.": "ಪಿನ್‌ಗಳನ್ನು ಎಂದಿಗೂ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ! PTM ಅನ್ನು ಪರಿಶೀಲಿಸಿ.",
+  "kn::4. Safety Trap: What mistake should you AVOID in \"School Circulars, Exam Dates & Report Cards\"?": "4. ಸುರಕ್ಷತಾ ಬಲೆ: \"ಶಾಲಾ ಸುತ್ತೋಲೆಗಳು, ಪರೀಕ್ಷಾ ದಿನಾಂಕಗಳು ಮತ್ತು ವರದಿ ಕಾರ್ಡ್‌ಗಳಲ್ಲಿ\" ನೀವು ಯಾವ ತಪ್ಪನ್ನು ತಪ್ಪಿಸಬೇಕು?",
+  "kn::Great catch! Do not miss scholarship or exam form deadlines.": "ಉತ್ತಮ ಕ್ಯಾಚ್! ವಿದ್ಯಾರ್ಥಿವೇತನ ಅಥವಾ ಪರೀಕ್ಷೆಯ ಫಾರ್ಮ್ ಗಡುವನ್ನು ಕಳೆದುಕೊಳ್ಳಬೇಡಿ.",
+  "kn::Reading slowly and carefully": "ನಿಧಾನವಾಗಿ ಮತ್ತು ಎಚ್ಚರಿಕೆಯಿಂದ ಓದುವುದು",
+  "kn::Reading carefully is good! Avoid: Do not miss scholarship or exam form deadlines.": "ಎಚ್ಚರಿಕೆಯಿಂದ ಓದುವುದು ಒಳ್ಳೆಯದು! ತಪ್ಪಿಸಿ: ವಿದ್ಯಾರ್ಥಿವೇತನ ಅಥವಾ ಪರೀಕ್ಷೆಯ ಫಾರ್ಮ್ ಗಡುವನ್ನು ಕಳೆದುಕೊಳ್ಳಬೇಡಿ.",
+  "kn::Checking numbers twice": "ಸಂಖ್ಯೆಗಳನ್ನು ಎರಡು ಬಾರಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ",
+  "kn::Double-checking is smart! Avoid: Do not miss scholarship or exam form deadlines.": "ಎರಡು ಬಾರಿ ಪರಿಶೀಲಿಸುವುದು ಸ್ಮಾರ್ಟ್ ಆಗಿದೆ! ತಪ್ಪಿಸಿ: ವಿದ್ಯಾರ್ಥಿವೇತನ ಅಥವಾ ಪರೀಕ್ಷೆಯ ಫಾರ್ಮ್ ಗಡುವನ್ನು ಕಳೆದುಕೊಳ್ಳಬೇಡಿ.",
+  "kn::Practicing with your mascot": "ನಿಮ್ಮ ಮ್ಯಾಸ್ಕಾಟ್‌ನೊಂದಿಗೆ ಅಭ್ಯಾಸ ಮಾಡಿ",
+  "kn::Watch out for: Do not miss scholarship or exam form deadlines.": "ಗಮನಿಸಿ: ವಿದ್ಯಾರ್ಥಿವೇತನ ಅಥವಾ ಪರೀಕ್ಷೆಯ ಫಾರ್ಮ್ ಗಡುವನ್ನು ಕಳೆದುಕೊಳ್ಳಬೇಡಿ.",
+  "kn::5. Final Check: How do you apply \"Sign & return slip on time\" in daily life?": "5. ಅಂತಿಮ ಪರಿಶೀಲನೆ: ದೈನಂದಿನ ಜೀವನದಲ್ಲಿ ನೀವು \"ಸೈನ್ ಮತ್ತು ರಿಟರ್ನ್ ಸ್ಲಿಪ್ ಆನ್ ಟೈಮ್\" ಅನ್ನು ಹೇಗೆ ಅನ್ವಯಿಸುತ್ತೀರಿ?",
+  "kn::Only on holidays": "ರಜಾದಿನಗಳಲ್ಲಿ ಮಾತ್ರ",
+  "kn::Use it every day: Sign & return slip on time.": "ಪ್ರತಿದಿನ ಇದನ್ನು ಬಳಸಿ: ಸಹಿ ಮಾಡಿ ಮತ್ತು ಸಮಯಕ್ಕೆ ಸ್ಲಿಪ್ ಹಿಂತಿರುಗಿ.",
+  "kn::Never use it outside home": "ಮನೆಯ ಹೊರಗೆ ಎಂದಿಗೂ ಬಳಸಬೇಡಿ",
+  "kn::Remember: Sign & return slip on time.": "ನೆನಪಿಡಿ: ಸಹಿ ಮಾಡಿ ಮತ್ತು ಸಮಯಕ್ಕೆ ಸ್ಲಿಪ್ ಹಿಂತಿರುಗಿ.",
+  "kn::Wait for someone else": "ಬೇರೊಬ್ಬರಿಗಾಗಿ ಕಾಯಿರಿ",
+  "kn::You are independent now! Sign & return slip on time.": "ನೀವು ಈಗ ಸ್ವತಂತ್ರರು! ಸಮಯಕ್ಕೆ ಸಹಿ ಮಾಡಿ ಸ್ಲಿಪ್ ಹಿಂತಿರುಗಿ.",
+  "kn::Sign & return slip on time": "ಸಮಯಕ್ಕೆ ಸಹಿ ಮಾಡಿ ಸ್ಲಿಪ್ ಹಿಂತಿರುಗಿ",
+  "kn::Fantastic! You mastered School Circulars, Exam Dates & Report Cards!": "ಅದ್ಭುತ! ನೀವು ಶಾಲಾ ಸುತ್ತೋಲೆಗಳು, ಪರೀಕ್ಷಾ ದಿನಾಂಕಗಳು ಮತ್ತು ವರದಿ ಕಾರ್ಡ್‌ಗಳನ್ನು ಕರಗತ ಮಾಡಿಕೊಂಡಿದ್ದೀರಿ!",
+  "LESSON::kn::READING_WRITING_LESSON_1::School Circulars, Exam Dates & Report Cards": {
+    "lesson_id": "READING_WRITING_LESSON_1",
+    "target_lang": "kn",
+    "world_title": "ವಿಶ್ವ 1: ಸನ್ನಿ ಹುಲ್ಲುಗಾವಲು",
+    "lesson_title": "ಶಾಲಾ ಸುತ್ತೋಲೆಗಳು, ಪರೀಕ್ಷಾ ದಿನಾಂಕಗಳು ಮತ್ತು ವರದಿ ಕಾರ್ಡ್‌ಗಳು",
+    "real_world_scenario": "ಸುತ್ತೋಲೆ: \"PTM ಶನಿವಾರ 10 AM — ರಿಪೋರ್ಟ್ ಕಾರ್ಡ್ ತನ್ನಿ\".",
+    "slides": [
+      {
+        "label": "4 ರಲ್ಲಿ 1 ಸ್ಲೈಡ್ • ನಿಜ ಜೀವನದ ಪರಿಕಲ್ಪನೆ",
+        "heading": "ಶಾಲಾ ಸುತ್ತೋಲೆಗಳು, ಪರೀಕ್ಷಾ ದಿನಾಂಕಗಳು ಮತ್ತು ವರದಿ ಕಾರ್ಡ್‌ಗಳು",
+        "callout": "PTM • ಪರೀಕ್ಷಾ ದಿನಾಂಕ • ಹಾಜರಾತಿ %",
+        "body": "ಇದು ಏಕೆ ಮುಖ್ಯವಾಗಿದೆ: ಶಾಲಾ ಸುತ್ತೋಲೆಗಳು, ಪರೀಕ್ಷಾ ದಿನಾಂಕಗಳು ಮತ್ತು ವರದಿ ಕಾರ್ಡ್‌ಗಳು ದೈನಂದಿನ ಕಾರ್ಯಗಳನ್ನು ಸ್ವತಂತ್ರವಾಗಿ ನಿರ್ವಹಿಸಲು ನಿಮಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ."
+      },
+      {
+        "label": "4 ರಲ್ಲಿ 2 ಸ್ಲೈಡ್ • ಹಂತ-ಹಂತದ ನಿಯಮಗಳು",
+        "heading": "ನೆನಪಿಡುವ 3 ಪ್ರಮುಖ ನಿಯಮಗಳು",
+        "callout": "ಮೇಲ್ಭಾಗದಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಪರಿಶೀಲಿಸಿ",
+        "body": "ಮೇಲ್ಭಾಗದಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಪರಿಶೀಲಿಸಿ • ಶಿಕ್ಷಕರ ಟೀಕೆಗಳನ್ನು ಓದಿ • ಸಮಯಕ್ಕೆ ಸಹಿ ಮಾಡಿ ಮತ್ತು ಸ್ಲಿಪ್ ಹಿಂತಿರುಗಿ"
+      },
+      {
+        "label": "4 ರಲ್ಲಿ 3 ಸ್ಲೈಡ್ • ಕೆಲಸ ಮಾಡಿದ ಉದಾಹರಣೆ",
+        "heading": "ನೈಜ-ಪ್ರಪಂಚದ ಉದಾಹರಣೆ",
+        "callout": "ಅಭ್ಯಾಸ ಪ್ರಕರಣ",
+        "body": "ಸುತ್ತೋಲೆ: \"PTM ಶನಿವಾರ 10 AM — ರಿಪೋರ್ಟ್ ಕಾರ್ಡ್ ತನ್ನಿ\"."
+      },
+      {
+        "label": "4 ರಲ್ಲಿ 4 ಸ್ಲೈಡ್ • ಗಮನಿಸಿ!",
+        "heading": "ತಪ್ಪಿಸಲು ಸಾಮಾನ್ಯ ತಪ್ಪು",
+        "callout": "ಸುರಕ್ಷತಾ ಸಲಹೆ",
+        "body": "ವಿದ್ಯಾರ್ಥಿವೇತನ ಅಥವಾ ಪರೀಕ್ಷೆಯ ಫಾರ್ಮ್ ಗಡುವನ್ನು ಕಳೆದುಕೊಳ್ಳಬೇಡಿ."
+      }
+    ],
+    "quiz_questions": [
+      {
+        "id": "READING_WRITING_C1_Q1",
+        "question_text": "1. \"ಶಾಲಾ ಸುತ್ತೋಲೆಗಳು, ಪರೀಕ್ಷಾ ದಿನಾಂಕಗಳು ಮತ್ತು ವರದಿ ಕಾರ್ಡ್‌ಗಳು\", ಪ್ರಮುಖ ನಿಯಮ ಯಾವುದು: \"ಮೇಲಿನ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಪರಿಶೀಲಿಸಿ\"?",
+        "options": {
+          "A": {
+            "text": "ಮೇಲ್ಭಾಗದಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಪರಿಶೀಲಿಸಿ",
+            "is_correct": true,
+            "voice_feedback": "ಸ್ಪಾಟ್ ಆನ್! ಮೇಲ್ಭಾಗದಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಪರಿಶೀಲಿಸಿ."
+          },
+          "B": {
+            "text": "ಅದನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ನಿರ್ಲಕ್ಷಿಸಿ",
+            "is_correct": false,
+            "voice_feedback": "ಸಾಕಷ್ಟು ಅಲ್ಲ-ನೆನಪಿಡಿ: ಮೇಲ್ಭಾಗದಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಪರಿಶೀಲಿಸಿ."
+          },
+          "C": {
+            "text": "ಕಚೇರಿ ಸಿಬ್ಬಂದಿಗೆ ಮಾತ್ರ",
+            "is_correct": false,
+            "voice_feedback": "ಇದು ಪ್ರತಿಯೊಬ್ಬರಿಗೂ ಆಗಿದೆ: ಮೇಲ್ಭಾಗದಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಪರಿಶೀಲಿಸಿ."
+          },
+          "D": {
+            "text": "ಮೇಲಿನ ಯಾವುದೂ ಅಲ್ಲ",
+            "is_correct": false,
+            "voice_feedback": "ಸರಿಯಾದ ನಿಯಮವೆಂದರೆ: ಮೇಲ್ಭಾಗದಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಪರಿಶೀಲಿಸಿ."
+          }
+        }
+      },
+      {
+        "id": "READING_WRITING_C1_Q2",
+        "question_text": "2. \"ಶಾಲಾ ಸುತ್ತೋಲೆಗಳು, ಪರೀಕ್ಷಾ ದಿನಾಂಕಗಳು ಮತ್ತು ವರದಿ ಕಾರ್ಡ್‌ಗಳಿಂದ\" ಯಾವ ಪ್ರಾಯೋಗಿಕ ನಿಯಮವು ಸರಿಯಾಗಿದೆ?",
+        "options": {
+          "A": {
+            "text": "ಪರಿಶೀಲಿಸದೆಯೇ ಊಹಿಸಿ",
+            "is_correct": false,
+            "voice_feedback": "ಯಾವಾಗಲೂ ಅನುಸರಿಸಿ: ಶಿಕ್ಷಕರ ಟೀಕೆಗಳನ್ನು ಓದಿ."
+          },
+          "B": {
+            "text": "ಶಿಕ್ಷಕರ ಟಿಪ್ಪಣಿಗಳನ್ನು ಓದಿ",
+            "is_correct": true,
+            "voice_feedback": "ಚೆನ್ನಾಗಿದೆ! ಶಿಕ್ಷಕರ ಟೀಕೆಗಳನ್ನು ಸರಿಯಾಗಿ ಓದಿ."
+          },
+          "C": {
+            "text": "ನಿರ್ಧರಿಸಲು ಅಪರಿಚಿತರನ್ನು ಕೇಳಿ",
+            "is_correct": false,
+            "voice_feedback": "ನೀವೇ ಅದನ್ನು ಮಾಡಬಹುದು: ಶಿಕ್ಷಕರ ಟೀಕೆಗಳನ್ನು ಓದಿ."
+          },
+          "D": {
+            "text": "ಕೇಳದೆ ಹೆಚ್ಚುವರಿ ಪಾವತಿಸಿ",
+            "is_correct": false,
+            "voice_feedback": "ನೆನಪಿಡಿ: ಶಿಕ್ಷಕರ ಟಿಪ್ಪಣಿಗಳನ್ನು ಓದಿ."
+          }
+        }
+      },
+      {
+        "id": "READING_WRITING_C1_Q3",
+        "question_text": "3. ರಿಯಲ್ ವರ್ಲ್ಡ್ ಚೆಕ್: ಸುತ್ತೋಲೆ: \"PTM ಶನಿವಾರ 10 AM — ರಿಪೋರ್ಟ್ ಕಾರ್ಡ್ ತನ್ನಿ\". ನೀವು ಏನು ಮಾಡಬೇಕು?",
+        "options": {
+          "A": {
+            "text": "ಪರಿಶೀಲಿಸದೆ ಹೊರನಡೆ",
+            "is_correct": false,
+            "voice_feedback": "ಎಚ್ಚರಿಕೆಯಿಂದ ಪರಿಶೀಲಿಸಿ: ಸುತ್ತೋಲೆ: \"PTM ಶನಿವಾರ 10 AM — ವರದಿ ಕಾರ್ಡ್ ತನ್ನಿ\"."
+          },
+          "B": {
+            "text": "ರಸೀದಿಯನ್ನು ಎಸೆಯಿರಿ",
+            "is_correct": false,
+            "voice_feedback": "ವಿವರಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿರಿಸಿಕೊಳ್ಳಿ! ಸುತ್ತೋಲೆ: \"PTM ಶನಿವಾರ 10 AM — ರಿಪೋರ್ಟ್ ಕಾರ್ಡ್ ತನ್ನಿ\"."
+          },
+          "C": {
+            "text": "\"PTM\" ಅನ್ನು ಎಚ್ಚರಿಕೆಯಿಂದ ಪರಿಶೀಲಿಸಿ",
+            "is_correct": true,
+            "voice_feedback": "ಅತ್ಯುತ್ತಮ! PTM ಅನ್ನು ಪರಿಶೀಲಿಸುವುದು ನಿಮ್ಮನ್ನು ಸುರಕ್ಷಿತವಾಗಿರಿಸುತ್ತದೆ."
+          },
+          "D": {
+            "text": "ನಿಮ್ಮ ಖಾಸಗಿ ಪಿನ್ ಅನ್ನು ಹಂಚಿಕೊಳ್ಳಿ",
+            "is_correct": false,
+            "voice_feedback": "ಪಿನ್‌ಗಳನ್ನು ಎಂದಿಗೂ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ! PTM ಅನ್ನು ಪರಿಶೀಲಿಸಿ."
+          }
+        }
+      },
+      {
+        "id": "READING_WRITING_C1_Q4",
+        "question_text": "4. ಸುರಕ್ಷತಾ ಬಲೆ: \"ಶಾಲಾ ಸುತ್ತೋಲೆಗಳು, ಪರೀಕ್ಷಾ ದಿನಾಂಕಗಳು ಮತ್ತು ವರದಿ ಕಾರ್ಡ್‌ಗಳಲ್ಲಿ\" ನೀವು ಯಾವ ತಪ್ಪನ್ನು ತಪ್ಪಿಸಬೇಕು?",
+        "options": {
+          "A": {
+            "text": "ವಿದ್ಯಾರ್ಥಿವೇತನ ಅಥವಾ ಪರೀಕ್ಷೆಯ ಫಾರ್ಮ್ ಗಡುವನ್ನು ಕಳೆದುಕೊಳ್ಳಬೇಡಿ.",
+            "is_correct": true,
+            "voice_feedback": "ಉತ್ತಮ ಕ್ಯಾಚ್! ವಿದ್ಯಾರ್ಥಿವೇತನ ಅಥವಾ ಪರೀಕ್ಷೆಯ ಫಾರ್ಮ್ ಗಡುವನ್ನು ಕಳೆದುಕೊಳ್ಳಬೇಡಿ."
+          },
+          "B": {
+            "text": "ನಿಧಾನವಾಗಿ ಮತ್ತು ಎಚ್ಚರಿಕೆಯಿಂದ ಓದುವುದು",
+            "is_correct": false,
+            "voice_feedback": "ಎಚ್ಚರಿಕೆಯಿಂದ ಓದುವುದು ಒಳ್ಳೆಯದು! ತಪ್ಪಿಸಿ: ವಿದ್ಯಾರ್ಥಿವೇತನ ಅಥವಾ ಪರೀಕ್ಷೆಯ ಫಾರ್ಮ್ ಗಡುವನ್ನು ಕಳೆದುಕೊಳ್ಳಬೇಡಿ."
+          },
+          "C": {
+            "text": "ಸಂಖ್ಯೆಗಳನ್ನು ಎರಡು ಬಾರಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ",
+            "is_correct": false,
+            "voice_feedback": "ಎರಡು ಬಾರಿ ಪರಿಶೀಲಿಸುವುದು ಸ್ಮಾರ್ಟ್ ಆಗಿದೆ! ತಪ್ಪಿಸಿ: ವಿದ್ಯಾರ್ಥಿವೇತನ ಅಥವಾ ಪರೀಕ್ಷೆಯ ಫಾರ್ಮ್ ಗಡುವನ್ನು ಕಳೆದುಕೊಳ್ಳಬೇಡಿ."
+          },
+          "D": {
+            "text": "ನಿಮ್ಮ ಮ್ಯಾಸ್ಕಾಟ್‌ನೊಂದಿಗೆ ಅಭ್ಯಾಸ ಮಾಡಿ",
+            "is_correct": false,
+            "voice_feedback": "ಗಮನಿಸಿ: ವಿದ್ಯಾರ್ಥಿವೇತನ ಅಥವಾ ಪರೀಕ್ಷೆಯ ಫಾರ್ಮ್ ಗಡುವನ್ನು ಕಳೆದುಕೊಳ್ಳಬೇಡಿ."
+          }
+        }
+      },
+      {
+        "id": "READING_WRITING_C1_Q5",
+        "question_text": "5. ಅಂತಿಮ ಪರಿಶೀಲನೆ: ದೈನಂದಿನ ಜೀವನದಲ್ಲಿ ನೀವು \"ಸೈನ್ ಮತ್ತು ರಿಟರ್ನ್ ಸ್ಲಿಪ್ ಆನ್ ಟೈಮ್\" ಅನ್ನು ಹೇಗೆ ಅನ್ವಯಿಸುತ್ತೀರಿ?",
+        "options": {
+          "A": {
+            "text": "ರಜಾದಿನಗಳಲ್ಲಿ ಮಾತ್ರ",
+            "is_correct": false,
+            "voice_feedback": "ಪ್ರತಿದಿನ ಇದನ್ನು ಬಳಸಿ: ಸಹಿ ಮಾಡಿ ಮತ್ತು ಸಮಯಕ್ಕೆ ಸ್ಲಿಪ್ ಹಿಂತಿರುಗಿ."
+          },
+          "B": {
+            "text": "ಮನೆಯ ಹೊರಗೆ ಎಂದಿಗೂ ಬಳಸಬೇಡಿ",
+            "is_correct": false,
+            "voice_feedback": "ನೆನಪಿಡಿ: ಸಹಿ ಮಾಡಿ ಮತ್ತು ಸಮಯಕ್ಕೆ ಸ್ಲಿಪ್ ಹಿಂತಿರುಗಿ."
+          },
+          "C": {
+            "text": "ಬೇರೊಬ್ಬರಿಗಾಗಿ ಕಾಯಿರಿ",
+            "is_correct": false,
+            "voice_feedback": "ನೀವು ಈಗ ಸ್ವತಂತ್ರರು! ಸಮಯಕ್ಕೆ ಸಹಿ ಮಾಡಿ ಸ್ಲಿಪ್ ಹಿಂತಿರುಗಿ."
+          },
+          "D": {
+            "text": "ಸಮಯಕ್ಕೆ ಸಹಿ ಮಾಡಿ ಸ್ಲಿಪ್ ಹಿಂತಿರುಗಿ",
+            "is_correct": true,
+            "voice_feedback": "ಅದ್ಭುತ! ನೀವು ಶಾಲಾ ಸುತ್ತೋಲೆಗಳು, ಪರೀಕ್ಷಾ ದಿನಾಂಕಗಳು ಮತ್ತು ವರದಿ ಕಾರ್ಡ್‌ಗಳನ್ನು ಕರಗತ ಮಾಡಿಕೊಂಡಿದ್ದೀರಿ!"
+          }
+        }
+      }
+    ]
+  },
+  "hi::Household Electricity, Water & Gas Bills": "घरेलू बिजली, पानी और गैस बिल",
+  "hi::Ration Card & Welfare Scheme Notices": "राशन कार्ड एवं कल्याण योजना सूचना",
+  "hi::Grocery Packaging (MRP, Net Wt, Best Before)": "किराना पैकेजिंग (एमआरपी, शुद्ध वजन, सर्वोत्तम बिफोर)",
+  "hi::Bank Deposit & Withdrawal Slips": "बैंक जमा एवं निकासी पर्चियाँ",
+  "hi::Clinic Prescriptions & Lab Token Slips": "क्लिनिक नुस्खे और लैब टोकन पर्चियाँ",
+  "hi::Writing Your Full Address & Contact Card": "अपना पूरा पता और संपर्क कार्ड लिखें",
+  "hi::Property & Tax Receipt Fields": "संपत्ति एवं कर रसीद फ़ील्ड"
+}

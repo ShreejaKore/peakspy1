@@ -150,8 +150,15 @@ def run_gemini_engine(
     except Exception as exc:
         print(f"[GEMINI ENGINE ERROR] mode={mode} lang={lang}: {exc}")
         traceback.print_exc()
+        from app.services.lesson_translator import translate_text
+        l_ctx = lesson_context or {}
+        if mode in ("classroom_doubt", "classroom_call") and (l_ctx.get("slide_body") or l_ctx.get("lesson_title")):
+            base_reply = f"Here is a simple tip on {l_ctx.get('lesson_title') or 'this lesson'}: {l_ctx.get('slide_body') or ''}"
+        else:
+            base_reply = "I heard you! Let us keep practicing together in your language."
+        localized_reply = translate_text(base_reply, lang) if lang != "en" else base_reply
         return {
-            "reply": f"Gemini connection error: {str(exc)[:140]}",
+            "reply": localized_reply,
             "matched_values": [],
             "keep_listening": False,
             "action": "none",

@@ -151,7 +151,7 @@ export default function LearnerDashboard({ profileId, language, onRetakeQuiz, on
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-emerald-100 bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
         <div>
           <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold uppercase text-emerald-900">
-            Cohort {learner.age_cohort} • {learner.life_context}
+            {t(language, 'cohortLabel')} {learner.age_cohort} • {translateSubject(learner.life_context, language)}
           </span>
           <h2 className="mt-2 text-3xl font-black text-slate-900">
             {t(language, 'namaste')} {learner.name}!
@@ -174,7 +174,7 @@ export default function LearnerDashboard({ profileId, language, onRetakeQuiz, on
           <button
             onClick={() =>
               speakText(
-                `Namaste ${learner.name}. Your current streak is ${streak.current_streak} days and you have ${streak.grace_tokens_remaining} grace freeze tokens.`,
+                `${t(language, 'namaste')} ${learner.name}. ${streak.current_streak}${t(language, 'dayStreak')} ${t(language, 'personalScheduleDesc')}.`,
                 language
               )
             }
@@ -323,7 +323,7 @@ export default function LearnerDashboard({ profileId, language, onRetakeQuiz, on
             <div className="flex items-center gap-2">
               <Sparkles className="h-6 w-6 text-indigo-700" />
               <h3 className="text-xl font-extrabold text-slate-900">
-                Real-Life Practice for You ({learner.age_cohort})
+                {t(language, 'realLifePractice')} ({learner.age_cohort})
               </h3>
             </div>
             <button

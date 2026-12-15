@@ -322,68 +322,56 @@ LANG_NAMES = {
 }
 
 
-@router.post("/doubt", summary="AI + Live Web Search Mascot Tutor for any spoken doubt")
+@router.post("/doubt", summary="AI Mascot Tutor for any spoken doubt in 6 languages")
 async def answer_spoken_doubt(payload: DoubtRequest) -> Dict[str, Any]:
-    import os
+    from app.services.gemini_engine import run_gemini_engine
+    from app.services.lesson_translator import translate_text
     lang = payload.language if payload.language in LANG_NAMES else "en"
-    lang_name = LANG_NAMES[lang]
     question = (payload.question or "").strip()
     if not question:
-        return {"reply": "Please ask your question—I am listening!", "source": "fallback", "language": lang}
+        base_msg = "Please ask your question—I am listening!"
+        return {"reply": translate_text(base_msg, lang), "source": "prompt", "language": lang}
 
-    reply_text = ""
-    source = "fallback"
+    res = run_gemini_engine(
+        message=question,
+        language=lang,
+        mode="classroom_doubt",
+        lesson_context={
+            "subject": payload.subject,
+            "lesson_title": payload.lesson_title,
+            "slide_body": payload.slide_context,
+            "interrupted_by_bell": payload.interrupted_by_bell,
+        },
+    )
+    reply_text = res.get("reply") or ""
+    if not res.get("error") and reply_text:
+        return {"reply": reply_text, "source": "gemini", "language": lang}
 
-    # 1. Primary Brain: Gemini 2.5 Flash with Google Search Grounding
-    api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
-    if api_key:
-        try:
-            from google import genai
-            client = genai.Client(api_key=api_key)
-            bell_note = (
-                " The learner tapped the Doubt Bell to pause the lesson; end by gently asking if they want to continue the lesson."
-                if payload.interrupted_by_bell
-                else ""
-            )
-            prompt = (
-                f"You are FLUENT's friendly, patient 2D Hamster Tutor teaching an adult learner (age group {payload.age_group}). "
-                f"Current lesson: {payload.lesson_title or 'General'}. Context: {payload.slide_context or 'None'}. "
-                f"Answer this spoken question clearly in 100% {lang_name} using warm, simple, everyday words "
-                f"(2 to 4 short sentences max, zero markdown bullets or asterisks so it sounds natural when spoken aloud).{bell_note}\n\n"
-                f"Learner asked: {question}"
-            )
-            resp = client.models.generate_content(
-                model="gemini-2.5-flash",
-                contents=prompt,
-                config={"tools": [{"google_search": {}}]},
-            )
-            if resp and resp.text:
-                reply_text = resp.text.replace("*", "").replace("#", "").strip()
-                source = "gemini_search"
-        except Exception:
-            reply_text = ""
+    # Translates the slide context / literacy Q&A explanation cleanly into target_lang if Gemini fails
+    try:
+        qa_path = Path(__file__).resolve().parent.parent / "data" / "literacy_qa_dataset.json"
+        if qa_path.exists():
+            qa_list = json.loads(qa_path.read_text(encoding="utf-8"))
+            q_low = question.lower()
+            best_item = None
+            best_hits = 0
+            for item in qa_list:
+                hits = sum(1 for kw in item.get("keywords", []) if kw in q_low)
+                if hits > best_hits:
+                    best_hits = hits
+                    best_item = item
+            if best_item and best_hits > 0:
+                ans = best_item["answers"].get(lang) or translate_text(best_item["answers"].get("en", ""), lang)
+                return {"reply": ans, "source": f"literacy_qa:{best_item['category']}", "language": lang}
+    except Exception:
+        pass
 
-    # 1b. Categorized Adult-Literacy Q&A Dataset Retrieval (< 50ms)
-    if not reply_text:
-        try:
-            qa_path = Path(__file__).resolve().parent.parent / "data" / "literacy_qa_dataset.json"
-            if qa_path.exists():
-                qa_list = json.loads(qa_path.read_text(encoding="utf-8"))
-                q_low = question.lower()
-                best_item = None
-                best_hits = 0
-                for item in qa_list:
-                    hits = sum(1 for kw in item.get("keywords", []) if kw in q_low)
-                    if hits > best_hits:
-                        best_hits = hits
-                        best_item = item
-                if best_item and best_hits > 0:
-                    reply_text = best_item["answers"].get(lang) or best_item["answers"].get("en", "")
-                    source = f"literacy_qa:{best_item['category']}"
-        except Exception:
-            reply_text = ""
-
-    return {"reply": reply_text, "source": source, "language": lang}
+    ctx = (payload.slide_context or payload.lesson_title or "").strip()
+    if ctx:
+        helpful = f"Let us look at this together: {ctx}. Ask me again anytime if you want an example!"
+    else:
+        helpful = "Let us practice this step together slowly! Tap Listen or ask me about any word on the screen."
+    return {"reply": translate_text(helpful, lang), "source": "translated_slide_tutor", "language": lang}
 
 
 class MascotChatRequest(BaseModel):

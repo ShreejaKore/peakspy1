@@ -24,15 +24,95 @@ export default function HamsterClassroom({
   onOpenMilestone,
 }) {
   const [activeLesson, setActiveLesson] = useState(null);
-
-  useEffect(() => {
-    stopSpeaking();
-  }, [language]);
+  const [translatedLesson, setTranslatedLesson] = useState(null);
+  const [translating, setTranslating] = useState(false);
+  const [translatedTitles, setTranslatedTitles] = useState({});
   const [slideIdx, setSlideIdx] = useState(0);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [subtitle, setSubtitle] = useState('');
+
+  // Translate Candy-Crush lesson titles whenever lessons or language changes
+  useEffect(() => {
+    let cancelled = false;
+    if (language === 'en' || !lessons.length) {
+      setTranslatedTitles({});
+      return undefined;
+    }
+    const titles = lessons.map((l) => l.title || '');
+    adaptiveApi
+      .translateBatch(titles, language)
+      .then((res) => {
+        if (cancelled || !Array.isArray(res?.translations)) return;
+        const map = {};
+        lessons.forEach((l, i) => {
+          map[l.lesson_id] = res.translations[i] || l.title;
+        });
+        setTranslatedTitles(map);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [lessons, language]);
+
+  // Translate active lesson and re-speak slide immediately when language changes mid-lesson
+  useEffect(() => {
+    stopSpeaking();
+    setIsSpeaking(false);
+    let cancelled = false;
+    if (!activeLesson) {
+      setTranslatedLesson(null);
+      return undefined;
+    }
+    if (language === 'en') {
+      setTranslatedLesson(activeLesson);
+      const slide = activeLesson.slides?.[slideIdx];
+      const script = slide ? `${slide.heading}. ${slide.body}` : `${activeLesson.title}. ${activeLesson.real_world_scenario}`;
+      setSubtitle(script);
+      return undefined;
+    }
+    setTranslating(true);
+    const w = getWorldForSeq(activeLesson.sequence);
+    adaptiveApi
+      .translateLesson({
+        lesson_id: activeLesson.lesson_id,
+        world_title: w.name,
+        lesson_title: activeLesson.title,
+        real_world_scenario: activeLesson.real_world_scenario,
+        slides: activeLesson.slides || [],
+        quiz_questions: activeLesson.quiz_questions || [],
+        target_lang: language,
+      })
+      .then(async (tr) => {
+        if (cancelled) return;
+        const merged = {
+          ...activeLesson,
+          title: tr.lesson_title || activeLesson.title,
+          real_world_scenario: tr.real_world_scenario || activeLesson.real_world_scenario,
+          slides: tr.slides?.length ? tr.slides : activeLesson.slides,
+          quiz_questions: tr.quiz_questions?.length ? tr.quiz_questions : activeLesson.quiz_questions,
+        };
+        setTranslatedLesson(merged);
+        setTranslating(false);
+        const s = merged.slides?.[slideIdx];
+        const script = s ? `${s.heading}. ${s.body}` : `${merged.title}. ${merged.real_world_scenario}`;
+        setSubtitle(script);
+        setIsSpeaking(true);
+        await speakText(script, language);
+        if (!cancelled) setIsSpeaking(false);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setTranslatedLesson(activeLesson);
+          setTranslating(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [language, activeLesson?.lesson_id]);
 
   // 5-Question Quiz Popup state
   const [quizModal, setQuizModal] = useState(null);
@@ -52,8 +132,42 @@ export default function HamsterClassroom({
     setActiveLesson(lesson);
     setSlideIdx(startSlide);
     setIsPaused(false);
-    const slide = lesson.slides?.[startSlide];
-    const script = slide ? `${slide.heading}. ${slide.body}` : `${lesson.title}. ${lesson.real_world_scenario}`;
+    let target = lesson;
+    if (language !== 'en') {
+      if (translatedLesson && translatedLesson.lesson_id === lesson.lesson_id) {
+        target = translatedLesson;
+      } else {
+        setTranslating(true);
+        try {
+          const w = getWorldForSeq(lesson.sequence);
+          const tr = await adaptiveApi.translateLesson({
+            lesson_id: lesson.lesson_id,
+            world_title: w.name,
+            lesson_title: lesson.title,
+            real_world_scenario: lesson.real_world_scenario,
+            slides: lesson.slides || [],
+            quiz_questions: lesson.quiz_questions || [],
+            target_lang: language,
+          });
+          target = {
+            ...lesson,
+            title: tr.lesson_title || lesson.title,
+            real_world_scenario: tr.real_world_scenario || lesson.real_world_scenario,
+            slides: tr.slides?.length ? tr.slides : lesson.slides,
+            quiz_questions: tr.quiz_questions?.length ? tr.quiz_questions : lesson.quiz_questions,
+          };
+          setTranslatedLesson(target);
+        } catch {
+          target = lesson;
+        } finally {
+          setTranslating(false);
+        }
+      }
+    } else {
+      setTranslatedLesson(lesson);
+    }
+    const slide = target.slides?.[startSlide];
+    const script = slide ? `${slide.heading}. ${slide.body}` : `${target.title}. ${target.real_world_scenario}`;
     setSubtitle(script);
     setIsSpeaking(true);
     await speakText(script, language);
@@ -102,7 +216,8 @@ export default function HamsterClassroom({
   const startQuizPopup = async () => {
     stopSpeaking();
     setIsSpeaking(false);
-    const localQuestions = activeLesson?.quiz_questions;
+    const displayObj = translatedLesson || activeLesson;
+    const localQuestions = displayObj?.quiz_questions;
     const res = localQuestions?.length === 5
       ? { lesson_id: activeLesson.lesson_id, questions: localQuestions }
       : await adaptiveApi.getLessonQuiz(profileId, activeLesson.lesson_id, subject);
@@ -191,7 +306,7 @@ export default function HamsterClassroom({
               <div key={lesson.lesson_id} className={`flex flex-col items-center ${offsetClass}`}>
                 {(idx === 0 || idx === 3 || idx === 6) && (
                   <span className="mb-2 rounded-full bg-white/90 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-slate-700 shadow-sm">
-                    {world.name}
+                    {translateChapterOrLesson(world.name, language)}
                   </span>
                 )}
                 <button
@@ -203,7 +318,7 @@ export default function HamsterClassroom({
                   {done ? <CheckCircle2 className="h-7 w-7" /> : <Play className="h-7 w-7" />}
                   <span className="text-[11px] font-black">{t(language, 'lvlShort')} {lesson.sequence}</span>
                 </button>
-                <p className="mt-1.5 max-w-[220px] text-center text-xs font-extrabold text-slate-800">{lesson.title}</p>
+                <p className="mt-1.5 max-w-[220px] text-center text-xs font-extrabold text-slate-800">{translatedTitles[lesson.lesson_id] || translateChapterOrLesson(lesson.title, language)}</p>
               </div>
             );
           })}
@@ -211,14 +326,14 @@ export default function HamsterClassroom({
           {/* Level 10 Boss Milestone */}
           <div className="flex flex-col items-center pt-2">
             <span className="mb-2 rounded-full bg-purple-100 px-3 py-1 text-[11px] font-black uppercase text-purple-900">
-              {WORLDS[3].name}
+              {translateChapterOrLesson(WORLDS[3].name, language)}
             </span>
             <button
               onClick={onOpenMilestone}
               className="flex h-24 w-24 flex-col items-center justify-center rounded-full border-4 border-amber-300 bg-purple-600 text-white shadow-xl transition hover:scale-110"
             >
               <Award className="h-8 w-8 text-amber-300" />
-              <span className="text-[11px] font-black">30-Q Boss</span>
+              <span className="text-[11px] font-black">{t(language, 'bossLabel')}</span>
             </button>
           </div>
         </div>
@@ -236,7 +351,7 @@ export default function HamsterClassroom({
       {/* Top Bar with Prev / Next Lesson Flipper */}
       <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-2">
         <span className="rounded-full bg-white/90 px-4 py-1.5 text-xs font-black text-slate-800 shadow-sm">
-          {world.name} • Level {activeLesson.sequence}
+          {translateChapterOrLesson(world.name, language)} • {t(language, 'levelLabel')} {activeLesson.sequence}
         </span>
         <div className="flex items-center gap-2">
           {activeLesson.sequence > 1 && (
@@ -247,7 +362,7 @@ export default function HamsterClassroom({
               }}
               className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-extrabold text-slate-700 shadow-sm hover:bg-white"
             >
-              ← Prev Lesson
+              ← {t(language, 'prevLesson').replace('← ', '')}
             </button>
           )}
           {activeLesson.sequence < lessons.length && (
@@ -282,52 +397,62 @@ export default function HamsterClassroom({
         />
 
         {/* 4-Slide Interactive Teaching Card */}
-        {activeLesson.slides?.[slideIdx] ? (
-          <div className="mt-5 w-full rounded-3xl border-2 border-white bg-white/95 p-5 shadow-lg text-left">
-            <div className="flex items-center justify-between text-xs font-extrabold uppercase text-emerald-700">
-              <span>{activeLesson.slides[slideIdx].label}</span>
-              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-900">
-                {activeLesson.slides[slideIdx].callout}
-              </span>
-            </div>
-            <h4 className="mt-2 text-lg font-black text-slate-900">{activeLesson.slides[slideIdx].heading}</h4>
-            <p className="mt-1.5 text-sm font-bold leading-relaxed text-slate-700">
-              {isPaused ? subtitle : activeLesson.slides[slideIdx].body}
-            </p>
-            <div className="mt-4 flex items-center justify-between">
-              <button
-                disabled={slideIdx === 0}
-                onClick={() => openLessonStage(activeLesson, slideIdx - 1)}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 disabled:opacity-40"
-              >
-                {t(language, 'prevSlide')}
-              </button>
-              {slideIdx < activeLesson.slides.length - 1 ? (
-                <button
-                  onClick={() => openLessonStage(activeLesson, slideIdx + 1)}
-                  className="rounded-xl bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
-                >
-                  {t(language, 'nextSlide')}
-                </button>
-              ) : (
-                <button
-                  onClick={startQuizPopup}
-                  className="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
-                >
-                  Start 5-Q Quiz →
-                </button>
+        {(() => {
+          const displayLesson = translatedLesson && translatedLesson.lesson_id === activeLesson.lesson_id ? translatedLesson : activeLesson;
+          const slide = displayLesson.slides?.[slideIdx];
+          if (!slide) {
+            return (
+              <div className="mt-6 w-full rounded-3xl border-2 border-white bg-white/95 p-5 shadow-lg">
+                <div className="flex items-center justify-center gap-1.5 text-xs font-extrabold uppercase text-emerald-700">
+                  <Sparkles className="h-4 w-4 text-amber-500" />
+                  <span>{displayLesson.title}</span>
+                </div>
+                <p className="mt-2 text-base font-bold leading-relaxed text-slate-900">{subtitle || displayLesson.real_world_scenario}</p>
+              </div>
+            );
+          }
+          return (
+            <div className="mt-5 w-full rounded-3xl border-2 border-white bg-white/95 p-5 shadow-lg text-left">
+              {translating && (
+                <p className="mb-2 text-xs font-bold text-amber-700 animate-pulse">{t(language, 'translatingLesson')}</p>
               )}
+              <div className="flex items-center justify-between text-xs font-extrabold uppercase text-emerald-700">
+                <span>{slide.label}</span>
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-900">
+                  {slide.callout}
+                </span>
+              </div>
+              <h4 className="mt-2 text-lg font-black text-slate-900">{slide.heading}</h4>
+              <p className="mt-1.5 text-sm font-bold leading-relaxed text-slate-700">
+                {isPaused ? subtitle : slide.body}
+              </p>
+              <div className="mt-4 flex items-center justify-between">
+                <button
+                  disabled={slideIdx === 0}
+                  onClick={() => openLessonStage(activeLesson, slideIdx - 1)}
+                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 disabled:opacity-40"
+                >
+                  {t(language, 'prevSlide')}
+                </button>
+                {slideIdx < displayLesson.slides.length - 1 ? (
+                  <button
+                    onClick={() => openLessonStage(activeLesson, slideIdx + 1)}
+                    className="rounded-xl bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                  >
+                    {t(language, 'nextSlide')}
+                  </button>
+                ) : (
+                  <button
+                    onClick={startQuizPopup}
+                    className="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
+                  >
+                    {t(language, 'startQuiz5Q')}
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        ) : (
-          <div className="mt-6 w-full rounded-3xl border-2 border-white bg-white/95 p-5 shadow-lg">
-            <div className="flex items-center justify-center gap-1.5 text-xs font-extrabold uppercase text-emerald-700">
-              <Sparkles className="h-4 w-4 text-amber-500" />
-              <span>{activeLesson.title}</span>
-            </div>
-            <p className="mt-2 text-base font-bold leading-relaxed text-slate-900">{subtitle || activeLesson.real_world_scenario}</p>
-          </div>
-        )}
+          );
+        })()}
       </div>
 
       {/* Bottom Controls: Speak, Doubt Bell, Replay, Done -> Quiz */}
@@ -372,9 +497,9 @@ export default function HamsterClassroom({
           <div className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black uppercase text-emerald-700">
-                5-Question Quiz • {quizIdx + 1} / {quizModal.questions.length}
+                {t(language, 'fiveQuestionQuiz')} • {quizIdx + 1} / {quizModal.questions.length}
               </span>
-              <span className="text-xs font-bold text-slate-500">Score: {quizScore}</span>
+              <span className="text-xs font-bold text-slate-500">{t(language, 'scoreLabel')}: {quizScore}</span>
             </div>
             <h3 className={`text-lg font-black text-slate-900 rounded-xl p-2 ${highlightedOpt === 'QUESTION' ? 'bg-amber-100' : ''}`}>
               {quizModal.questions[quizIdx].question_text}
@@ -384,7 +509,7 @@ export default function HamsterClassroom({
                 onClick={() => narrateQuizQuestion(quizModal.questions[quizIdx])}
                 className="inline-flex items-center gap-1 rounded-xl bg-amber-300 px-3 py-1.5 text-xs font-bold text-slate-950"
               >
-                <Volume2 className="h-3.5 w-3.5" /> Replay
+                <Volume2 className="h-3.5 w-3.5" /> {t(language, 'replayLabel')}
               </button>
               <button
                 onClick={() =>
@@ -395,7 +520,7 @@ export default function HamsterClassroom({
                 }
                 className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white"
               >
-                <Mic className="h-3.5 w-3.5" /> Speak Answer
+                <Mic className="h-3.5 w-3.5" /> {t(language, 'speakAnswer')}
               </button>
             </div>
             <div className="grid gap-2 sm:grid-cols-2">

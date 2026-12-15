@@ -50,7 +50,7 @@ export async function speakText(text, language = 'en') {
     });
     if (res.ok) {
       const blob = await res.blob();
-      if (blob.size > 1000 && typeof Audio !== 'undefined') {
+      if (blob.size > 100 && typeof Audio !== 'undefined') {
         const url = URL.createObjectURL(blob);
         await new Promise((resolve) => {
           const audio = new Audio(url);
@@ -115,21 +115,12 @@ export async function speakText(text, language = 'en') {
         utter.onerror = () => resolve();
         window.speechSynthesis.speak(utter);
       });
-      return audioUrl;
+      return null;
     } catch {
-      // ignore and try audio element
+      // ignore
     }
   }
-
-  if (audioUrl && typeof Audio !== 'undefined') {
-    try {
-      const audio = new Audio(audioUrl);
-      await audio.play();
-    } catch {
-      // autoplay blocked or unavailable
-    }
-  }
-  return audioUrl;
+  return null;
 }
 
 export function startBrowserSpeechRecognition(language = 'en', onResult, onError) {
@@ -298,6 +289,18 @@ export const adaptiveApi = {
       method: 'POST',
       headers: JSON_HEADERS,
       body: JSON.stringify(payload),
+    }),
+  translateLesson: (payload) =>
+    request('/api/lesson/translate', {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(payload),
+    }),
+  translateBatch: (texts, target_lang) =>
+    request('/api/translate/batch', {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ texts, target_lang }),
     }),
   mascotChat: (payload) =>
     request('/api/mascot/chat', {

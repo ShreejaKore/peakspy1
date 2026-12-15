@@ -93,10 +93,11 @@ app.include_router(tracker.router)
 
 
 @app.post("/api/speech/tts", tags=["Speech"])
+@app.post("/api/tts", tags=["Speech"])
 async def tts_mpeg(payload: dict):
     """Synthesizes real audio/mpeg speech for en, kn, hi, ta, te, mr via gTTS."""
     text = (payload.get("text") or "").strip()
-    lang = payload.get("language") or "en"
+    lang = payload.get("language") or payload.get("lang") or "en"
     gtts_lang = lang if lang in {"en", "kn", "hi", "ta", "te", "mr"} else "en"
     if not text:
         return Response(content=b"", media_type="audio/mpeg")
@@ -106,6 +107,22 @@ async def tts_mpeg(payload: dict):
     gTTS(text=text, lang=gtts_lang).write_to_fp(buf)
     audio_bytes = buf.getvalue()
     return Response(content=audio_bytes, media_type="audio/mpeg")
+
+
+@app.post("/api/lesson/translate", tags=["Translation"])
+async def translate_lesson_endpoint(payload: dict):
+    """Translates full lesson (world, title, slides, quiz) into target_lang with disk cache."""
+    from app.services.lesson_translator import translate_lesson_payload
+    return translate_lesson_payload(payload)
+
+
+@app.post("/api/translate/batch", tags=["Translation"])
+async def translate_batch_endpoint(payload: dict):
+    """Translates a list of UI/curriculum strings into target_lang with disk cache."""
+    from app.services.lesson_translator import translate_batch
+    texts = payload.get("texts") or []
+    target_lang = payload.get("target_lang") or payload.get("language") or "en"
+    return {"translations": translate_batch(texts, target_lang), "target_lang": target_lang}
 
 
 @app.get("/health", tags=["System"])

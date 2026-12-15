@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Award, Bell, BookOpen, CheckCircle2, Flame, Mic, Play, RotateCcw, ShieldCheck, Volume2 } from 'lucide-react';
 import { adaptiveApi, speakText, stopSpeaking, startBrowserSpeechRecognition } from '../api';
+import { t } from '../i18n/translations';
 import { matchSpokenOption } from '../utils/voiceOptionMatcher';
 import FluentMascot from './FluentMascot';
 import HamsterClassroom from './HamsterClassroom';
@@ -132,11 +133,30 @@ export default function AdaptiveLearningHub({ profileId, language, chosenSubject
 
   const startDiagnostic = async () => {
     const res = await adaptiveApi.getDiagnostic(profileId, subject);
-    setDiagData(res);
+    let finalRes = res;
+    if (language !== 'en' && res?.question) {
+      try {
+        const optEntries = Object.entries(res.question.options || {});
+        const texts = [res.question.question_text, ...optEntries.map(([, m]) => m.text || '')];
+        const tr = await adaptiveApi.translateBatch(texts, language);
+        const list = tr?.translations || texts;
+        const newOpts = {};
+        optEntries.forEach(([k, m], idx) => {
+          newOpts[k] = { ...m, text: list[idx + 1] || m.text };
+        });
+        finalRes = {
+          ...res,
+          question: { ...res.question, question_text: list[0] || res.question.question_text, options: newOpts },
+        };
+      } catch {
+        finalRes = res;
+      }
+    }
+    setDiagData(finalRes);
     setDiagFeedback(null);
     setMode('diagnostic');
-    onMascotSpeak?.(res.question.question_text, 'friendly');
-    await speakText(res.question.question_text, language);
+    onMascotSpeak?.(finalRes.question.question_text, 'friendly');
+    await speakText(finalRes.question.question_text, language);
   };
 
   const handleDiagAnswer = async (optId) => {
@@ -147,9 +167,18 @@ export default function AdaptiveLearningHub({ profileId, language, chosenSubject
       correct_option_id: diagData.question.correct_option_id,
       options_meta: diagData.question.options,
     });
-    setDiagFeedback(res);
-    onMascotSpeak?.(res.voice_feedback, res.is_correct ? 'celebrating' : 'patient');
-    await speakText(res.voice_feedback, language);
+    let finalRes = res;
+    if (language !== 'en' && res?.voice_feedback) {
+      try {
+        const tr = await adaptiveApi.translateBatch([res.voice_feedback], language);
+        finalRes = { ...res, voice_feedback: tr?.translations?.[0] || res.voice_feedback };
+      } catch {
+        finalRes = res;
+      }
+    }
+    setDiagFeedback(finalRes);
+    onMascotSpeak?.(finalRes.voice_feedback, finalRes.is_correct ? 'celebrating' : 'patient');
+    await speakText(finalRes.voice_feedback, language);
     await loadHub();
   };
 
@@ -211,6 +240,20 @@ export default function AdaptiveLearningHub({ profileId, language, chosenSubject
 
   const openRecap = async () => {
     const res = await adaptiveApi.getRecap(profileId, subject);
+    if (language !== 'en' && res?.recap_cards?.length) {
+      try {
+        const texts = res.recap_cards.flatMap((c) => [c.title || '', c.recap_summary || '']);
+        const tr = await adaptiveApi.translateBatch(texts, language);
+        const list = tr?.translations || texts;
+        res.recap_cards = res.recap_cards.map((c, idx) => ({
+          ...c,
+          title: list[idx * 2] || c.title,
+          recap_summary: list[idx * 2 + 1] || c.recap_summary,
+        }));
+      } catch {
+        // keep original
+      }
+    }
     setRecapData(res);
     setMode('recap');
   };
@@ -249,22 +292,22 @@ export default function AdaptiveLearningHub({ profileId, language, chosenSubject
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-teal-200 bg-teal-50 p-4">
             <div>
-              <p className="text-xs font-bold uppercase text-teal-700">Current Adaptive Tier</p>
-              <p className="text-lg font-extrabold text-teal-950">{lessonsData.current_tier} • {lessonsData.completed_lessons.length}/9 Lessons Done</p>
+              <p className="text-xs font-bold uppercase text-teal-700">{t(language, 'currentAdaptiveTier')}</p>
+              <p className="text-lg font-extrabold text-teal-950">{lessonsData.current_tier} • {lessonsData.completed_lessons.length}/9 {t(language, 'lessonsDone')}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button onClick={startDiagnostic} className="rounded-2xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-700">
-                Take Placement Quiz
+                {t(language, 'takePlacementQuiz')}
               </button>
               <button onClick={openRecap} className="inline-flex items-center gap-1 rounded-2xl bg-amber-400 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-300">
-                <RotateCcw className="h-4 w-4" /> Quick Recap
+                <RotateCcw className="h-4 w-4" /> {t(language, 'quickRecap')}
               </button>
               <button onClick={startMilestoneExam} className="inline-flex items-center gap-1 rounded-2xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-800">
-                <Award className="h-4 w-4" /> 30-Q Milestone Exam
+                <Award className="h-4 w-4" /> {t(language, 'milestoneExam')}
               </button>
               {certData && (
                 <button onClick={() => setMode('certificate')} className="rounded-2xl bg-purple-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-purple-800">
-                  View Certificate
+                  {t(language, 'viewCertificate')}
                 </button>
               )}
             </div>
@@ -287,8 +330,8 @@ export default function AdaptiveLearningHub({ profileId, language, chosenSubject
       {mode === 'diagnostic' && diagData && (
         <div className="rounded-3xl border border-indigo-200 bg-white p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold uppercase text-indigo-700">Adaptive Placement • Tier: {diagData.current_tier}</span>
-            <button onClick={() => setMode('hub')} className="text-xs font-bold text-slate-500 hover:underline">Back</button>
+            <span className="text-xs font-extrabold uppercase text-indigo-700">{t(language, 'adaptivePlacement')} • {t(language, 'tierLabel')}: {diagData.current_tier}</span>
+            <button onClick={() => setMode('hub')} className="text-xs font-bold text-slate-500 hover:underline">{t(language, 'backLabel')}</button>
           </div>
           <h3 className={`text-lg font-extrabold text-slate-900 rounded-xl p-2 ${highlightedOpt === 'QUESTION' ? 'bg-amber-100' : ''}`}>{diagData.question.question_text}</h3>
           <div className="flex flex-wrap gap-2">
@@ -296,13 +339,13 @@ export default function AdaptiveLearningHub({ profileId, language, chosenSubject
               onClick={() => narrateQuestionAndOptions(diagData.question.question_text, diagData.question.options)}
               className="inline-flex items-center gap-1.5 rounded-xl bg-amber-300 px-3 py-1.5 text-xs font-bold text-slate-950"
             >
-              <Volume2 className="h-3.5 w-3.5" /> Replay Question & Options
+              <Volume2 className="h-3.5 w-3.5" /> {t(language, 'replayQuestionOptions')}
             </button>
             <button
               onClick={() => handleVoiceAnswer(diagData.question.options, handleDiagAnswer)}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-white ${listeningAns ? 'animate-pulse bg-rose-600' : 'bg-emerald-600'}`}
             >
-              <Mic className="h-3.5 w-3.5" /> {listeningAns ? 'Listening...' : 'Speak Answer'}
+              <Mic className="h-3.5 w-3.5" /> {listeningAns ? t(language, 'listening') : t(language, 'speakAnswer')}
             </button>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
