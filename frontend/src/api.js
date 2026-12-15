@@ -1,7 +1,9 @@
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
+const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '');
 
 async function request(url, options = {}) {
-  const res = await fetch(url, options);
+  const fullUrl = url.startsWith('http') ? url : `${API_BASE}${url}`;
+  const res = await fetch(fullUrl, options);
   if (!res.ok) {
     const text = await res.text();
     throw new Error(text || `Request failed: ${res.status}`);
