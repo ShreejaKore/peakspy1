@@ -89,7 +89,6 @@ app.include_router(mascot.router)
 app.include_router(auth.router)
 app.include_router(tracker.router)
 app.include_router(adaptive.router)
-app.include_router(tracker.router)
 
 
 @app.post("/api/speech/tts", tags=["Speech"])

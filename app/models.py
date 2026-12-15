@@ -92,7 +92,18 @@ class LearnerProfileModel(Base):
     email = Column(String(128), unique=True, index=True, nullable=True)
     password_hash = Column(String(128), nullable=True)
     onboarding_completed = Column(Boolean, default=True)
+    daily_activity_log = Column(Text, nullable=False, default="{}")
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+    def get_daily_log(self) -> Dict[str, Any]:
+        try:
+            data = json.loads(self.daily_activity_log or "{}")
+            return data if isinstance(data, dict) else {}
+        except Exception:
+            return {}
+
+    def set_daily_log(self, log: Dict[str, Any]) -> None:
+        self.daily_activity_log = json.dumps(log or {}, ensure_ascii=False)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -111,6 +122,7 @@ class LearnerProfileModel(Base):
             "is_verified": bool(self.is_verified),
             "email": self.email,
             "onboarding_completed": bool(self.onboarding_completed),
+            "daily_activity_log": self.get_daily_log(),
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
 
@@ -126,6 +138,7 @@ def init_db() -> None:
             "email": "ALTER TABLE learner_profiles ADD COLUMN email VARCHAR(128)",
             "password_hash": "ALTER TABLE learner_profiles ADD COLUMN password_hash VARCHAR(128)",
             "onboarding_completed": "ALTER TABLE learner_profiles ADD COLUMN onboarding_completed BOOLEAN DEFAULT 1",
+            "daily_activity_log": "ALTER TABLE learner_profiles ADD COLUMN daily_activity_log TEXT DEFAULT '{}'",
         }
         for col_name, sql_stmt in migrations.items():
             if col_name not in cols:

@@ -27,6 +27,7 @@ from app.models_tracker import (
 )
 from app.seed import ensure_competencies_for_learner
 from app.services.dri_engine import compute_all_dri, compute_learner_dri
+from app.services.activity_logger import record_learner_activity, summarize_learner_progress
 from app.services.motivation_engine import get_personalized_motivation
 from app.services.past_gen import ALL_DAYS, SUBJECT_LABELS, generate_and_persist_timetable
 from app.services.streak_engine import checkin_activity, evaluate_missed_day, get_or_init_streak
@@ -70,9 +71,12 @@ def list_learners(db: Session = Depends(get_db)) -> Dict[str, Any]:
             .first()
         )
 
+        progress_summary = summarize_learner_progress(db, p)
+
         items.append(
             {
                 **p.to_dict(),
+                "progress_summary": progress_summary,
                 "dri_score": dri_info["dri_score"],
                 "high_priority_alert": dri_info["high_priority_alert"],
                 "dri_components": dri_info["components"],
@@ -444,9 +448,29 @@ def log_counseling(request: CounselingRequest, db: Session = Depends(get_db)) ->
     }
 
 
+@router.post("/learner/activity", summary="Log daily learner login, logout, slide view, or lesson completion")
+def record_activity_endpoint(payload: Dict[str, Any], db: Session = Depends(get_db)) -> Dict[str, Any]:
+    profile_id = str(payload.get("profile_id") or "").strip()
+    if not profile_id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="profile_id is required")
+    entry = record_learner_activity(
+        db,
+        profile_id=profile_id,
+        event_type=str(payload.get("event_type") or "heartbeat"),
+        subject=payload.get("subject"),
+        lesson_id=payload.get("lesson_id"),
+        lesson_title=payload.get("lesson_title"),
+        slides_done=payload.get("slides_done"),
+        score=payload.get("score"),
+        total_questions=payload.get("total_questions"),
+    )
+    return {"status": "ok", "today_activity": entry}
+
+
 @router.get("/reports/export.csv", summary="Export NGO / ULLAS cohort progress summary as CSV")
 def export_csv_report(db: Session = Depends(get_db)) -> Response:
     results = compute_all_dri(db)
+    today = date.today()
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(
@@ -457,6 +481,7 @@ def export_csv_report(db: Session = Depends(get_db)) -> Response:
             "Age Cohort",
             "Language",
             "Life Context",
+            "Today Attendance",
             "Current Streak (Days)",
             "Grace Tokens Remaining",
             "Milestones Achieved",
@@ -465,11 +490,34 @@ def export_csv_report(db: Session = Depends(get_db)) -> Response:
             "Consecutive Absences",
             "DRI Score",
             "High Priority Alert (>=0.65)",
+            "Last Login Today",
+            "Last Logout / Active Today",
+            "Minutes Learned Today",
+            "Total Minutes Learned",
+            "Lessons Completed Today",
+            "Total Lessons Completed",
+            "Quiz Accuracy (%)",
+            "Topics Learned Today",
+            "All Topics Learned",
+            "Verified Competencies",
             "Last Counseling",
         ]
     )
     for r in results:
         comp = r["components"]
+        p = db.query(LearnerProfileModel).filter(LearnerProfileModel.id == r["profile_id"]).first()
+        prog = summarize_learner_progress(db, p) if p else {}
+        today_att = (
+            db.query(AttendanceLogModel)
+            .filter(AttendanceLogModel.profile_id == r["profile_id"], AttendanceLogModel.session_date == today)
+            .first()
+        )
+        comps = (
+            db.query(CompetencyMilestoneModel)
+            .filter(CompetencyMilestoneModel.profile_id == r["profile_id"], CompetencyMilestoneModel.is_achieved == True)
+            .all()
+        )
+        verified_badges = "; ".join(c.competency_category for c in comps)
         writer.writerow(
             [
                 r["profile_id"],
@@ -478,6 +526,7 @@ def export_csv_report(db: Session = Depends(get_db)) -> Response:
                 r["age_cohort"],
                 r["primary_language"],
                 r["life_context"],
+                today_att.status if today_att else "UNMARKED",
                 comp["current_streak"],
                 comp["grace_tokens_remaining"],
                 comp["milestones_achieved"],
@@ -486,6 +535,16 @@ def export_csv_report(db: Session = Depends(get_db)) -> Response:
                 comp["consecutive_unexcused_absences"],
                 r["dri_score"],
                 "YES" if r["high_priority_alert"] else "NO",
+                prog.get("today_login_time", ""),
+                prog.get("today_logout_time", ""),
+                prog.get("today_duration_mins", 0),
+                prog.get("total_duration_mins", 0),
+                prog.get("today_lessons_completed", 0),
+                prog.get("total_lessons_completed", 0),
+                prog.get("avg_quiz_accuracy_pct", 0),
+                "; ".join(prog.get("today_topics_learned") or []),
+                " | ".join(prog.get("all_topics_summary") or []),
+                verified_badges,
                 r["last_counseling_at"] or "",
             ]
         )

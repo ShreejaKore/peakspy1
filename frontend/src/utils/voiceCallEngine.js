@@ -9,6 +9,7 @@ const LOCALE_MAP = {
 
 let activeAudio = null;
 let activeAudioUrl = null;
+let activeTtsController = null;
 let activeRecognition = null;
 let globalRunId = 0;
 let isMuted = false;
@@ -35,6 +36,15 @@ export function stopListening() {
 export function cancelAllVoice() {
   globalRunId += 1;
   stopListening();
+
+  if (activeTtsController) {
+    try {
+      activeTtsController.abort();
+    } catch {
+      // ignore
+    }
+    activeTtsController = null;
+  }
 
   if (activeAudio) {
     try {
@@ -105,10 +115,14 @@ export function speakOnce(text, language = null, runId = null, getCurrentRunIdAr
     const maxMs = Math.min(16000, Math.max(3500, (cleanText.length || 10) * 90));
     const hardTimer = setTimeout(done, maxMs);
 
+    const controller = new AbortController();
+    activeTtsController = controller;
+
     fetch('/api/speech/tts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: cleanText, language: activeLang }),
+      signal: controller.signal,
     })
       .then((res) => {
         if (!res.ok) throw new Error(`TTS HTTP ${res.status}`);

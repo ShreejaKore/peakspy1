@@ -116,6 +116,17 @@ def submit_lesson_quiz_endpoint(
         db.commit()
 
     streak_res = checkin_activity(db, profile_id)
+    from app.services.activity_logger import record_learner_activity
+    record_learner_activity(
+        db,
+        profile_id=profile_id,
+        event_type="lesson_completed",
+        subject=payload.subject_code,
+        lesson_id=payload.lesson_id,
+        lesson_title=payload.lesson_id,
+        score=payload.score,
+        total_questions=payload.total_questions,
+    )
     return {
         "status": "completed",
         "lesson_id": payload.lesson_id,

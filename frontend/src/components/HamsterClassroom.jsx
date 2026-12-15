@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Award, Bell, CheckCircle2, Lock, Mic, Play, RotateCcw, Sparkles, Volume2, X } from 'lucide-react';
-import { adaptiveApi, speakText, stopSpeaking, startBrowserSpeechRecognition } from '../api';
+import { adaptiveApi, trackerApi, speakText, stopSpeaking, startBrowserSpeechRecognition } from '../api';
 import { t } from '../i18n/translations';
 import { translateChapterOrLesson } from '../i18n/contentTranslations';
 import { matchSpokenOption } from '../utils/voiceOptionMatcher';
@@ -32,6 +32,7 @@ export default function HamsterClassroom({
   const [isPaused, setIsPaused] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [subtitle, setSubtitle] = useState('');
+  const prevLangRef = useRef(language);
 
   // Translate Candy-Crush lesson titles whenever lessons or language changes
   useEffect(() => {
@@ -57,8 +58,11 @@ export default function HamsterClassroom({
     };
   }, [lessons, language]);
 
-  // Translate active lesson and re-speak slide immediately when language changes mid-lesson
+  // Translate active lesson and re-speak slide ONLY when language changes mid-lesson
   useEffect(() => {
+    const langChanged = prevLangRef.current !== language;
+    prevLangRef.current = language;
+    if (!langChanged) return undefined;
     stopSpeaking();
     setIsSpeaking(false);
     let cancelled = false;
@@ -71,7 +75,13 @@ export default function HamsterClassroom({
       const slide = activeLesson.slides?.[slideIdx];
       const script = slide ? `${slide.heading}. ${slide.body}` : `${activeLesson.title}. ${activeLesson.real_world_scenario}`;
       setSubtitle(script);
-      return undefined;
+      setIsSpeaking(true);
+      speakText(script, 'en').finally(() => {
+        if (!cancelled) setIsSpeaking(false);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
     setTranslating(true);
     const w = getWorldForSeq(activeLesson.sequence);
@@ -112,7 +122,7 @@ export default function HamsterClassroom({
     return () => {
       cancelled = true;
     };
-  }, [language, activeLesson?.lesson_id]);
+  }, [language]);
 
   // 5-Question Quiz Popup state
   const [quizModal, setQuizModal] = useState(null);
@@ -167,6 +177,16 @@ export default function HamsterClassroom({
       setTranslatedLesson(lesson);
     }
     const slide = target.slides?.[startSlide];
+    if (profileId) {
+      trackerApi.recordActivity({
+        profile_id: profileId,
+        event_type: 'slide_viewed',
+        subject,
+        lesson_id: lesson.lesson_id,
+        lesson_title: lesson.title,
+        slides_done: startSlide + 1,
+      }).catch(() => {});
+    }
     const script = slide ? `${slide.heading}. ${slide.body}` : `${target.title}. ${target.real_world_scenario}`;
     setSubtitle(script);
     setIsSpeaking(true);
@@ -266,6 +286,16 @@ export default function HamsterClassroom({
         score: nextScore,
         total_questions: quizModal.questions.length,
       });
+      trackerApi.recordActivity({
+        profile_id: profileId,
+        event_type: 'lesson_completed',
+        subject,
+        lesson_id: activeLesson.lesson_id,
+        lesson_title: activeLesson.title,
+        slides_done: activeLesson.slides?.length || 4,
+        score: nextScore,
+        total_questions: quizModal.questions.length,
+      }).catch(() => {});
       setQuizModal(null);
       setActiveLesson(null);
       onLessonCompleted?.();

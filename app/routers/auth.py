@@ -97,6 +97,9 @@ def login_learner(payload: LoginRequest, db: Session = Depends(get_db)) -> Dict[
     if not profile or profile.password_hash != _hash_password(payload.password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password.")
 
+    from app.services.activity_logger import record_learner_activity
+    record_learner_activity(db, profile.id, event_type="login")
+
     return {
         "profile_id": profile.id,
         "name": profile.name,

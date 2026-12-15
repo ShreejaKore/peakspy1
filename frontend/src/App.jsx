@@ -1,6 +1,6 @@
 import React, { Component, useEffect, useState } from 'react';
 import { BookOpen, HeartHandshake, LogOut, Sparkles } from 'lucide-react';
-import { LANG_LABELS, authApi, speakText } from './api';
+import { LANG_LABELS, authApi, trackerApi, speakText } from './api';
 import { t } from './i18n/translations';
 import FluentMascot from './components/FluentMascot';
 import FluentLogo from './components/FluentLogo';
@@ -142,7 +142,27 @@ function AppContent() {
     localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
   };
 
+  useEffect(() => {
+    if (!session?.profile_id || role !== 'learner') return undefined;
+    const sendUnloadLogout = () => {
+      try {
+        const blob = new Blob(
+          [JSON.stringify({ profile_id: session.profile_id, event_type: 'logout' })],
+          { type: 'application/json' }
+        );
+        navigator.sendBeacon('/api/learner/activity', blob);
+      } catch {
+        // ignore
+      }
+    };
+    window.addEventListener('beforeunload', sendUnloadLogout);
+    return () => window.removeEventListener('beforeunload', sendUnloadLogout);
+  }, [session?.profile_id, role]);
+
   const handleLogout = () => {
+    if (session?.profile_id && role === 'learner') {
+      trackerApi.recordActivity({ profile_id: session.profile_id, event_type: 'logout' }).catch(() => {});
+    }
     localStorage.removeItem(SESSION_KEY);
     setSession(null);
     setRole(null);
@@ -256,7 +276,7 @@ function AppContent() {
           <div className="flex items-center gap-3">
             <FluentLogo variant="brand" size="sm" />
             <span className="hidden sm:inline-flex rounded-full bg-[var(--bg-secondary)] border border-[var(--border-subtle)] px-3 py-1 text-xs font-extrabold text-[var(--text-primary)]">
-              {t(language, 'hiUser')}, {session.name}!
+              {role === 'volunteer' ? `Welcome, ${session.name}!` : `${t(language, 'hiUser')}, ${session.name}!`}
             </span>
           </div>
 
@@ -269,31 +289,34 @@ function AppContent() {
             >
               {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
             </button>
-            <select
-              value={language}
-              onChange={(e) => {
-                const newLang = e.target.value;
-                setLanguage(newLang);
-                if (session?.profile_id) {
-                  authApi.updateLanguage({ profile_id: session.profile_id, preferred_language: newLang }).catch(() => {});
-                }
-              }}
-              className="rounded-2xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700"
-              aria-label="Language"
-            >
-              {Object.entries(LANG_LABELS).map(([code, meta]) => (
-                <option key={code} value={code}>
-                  {meta.name}
-                </option>
-              ))}
-            </select>
+            {role !== 'volunteer' && (
+              <select
+                value={language}
+                onChange={(e) => {
+                  const newLang = e.target.value;
+                  localStorage.setItem('fluent_lang', newLang);
+                  setLanguage(newLang);
+                  if (session?.profile_id) {
+                    authApi.updateLanguage({ profile_id: session.profile_id, preferred_language: newLang }).catch(() => {});
+                  }
+                }}
+                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-bold text-[var(--text-primary)]"
+                aria-label="Language"
+              >
+                {Object.entries(LANG_LABELS).map(([code, meta]) => (
+                  <option key={code} value={code}>
+                    {meta.name}
+                  </option>
+                ))}
+              </select>
+            )}
 
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-1 rounded-2xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition"
+              className="inline-flex items-center gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-bold text-[var(--text-primary)] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span>{t(language, 'logout')}</span>
+              <span>{role === 'volunteer' ? 'Log Out' : t(language, 'logout')}</span>
             </button>
           </div>
         </div>

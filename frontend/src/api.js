@@ -19,6 +19,9 @@ export const LANG_LABELS = {
 };
 
 let currentAudio = null;
+let currentAudioUrl = null;
+let currentTtsController = null;
+let speechRunId = 0;
 let audioCtx = null;
 let analyserNode = null;
 let freqData = null;
@@ -36,10 +39,13 @@ export function getAudioAmplitude() {
   return 0;
 }
 
-// Real 6-language TTS playback via POST /api/speech/tts (audio/mpeg) with SpeechSynthesis fallback
+// Real 6-language TTS playback via POST /api/speech/tts (audio/mpeg) with strict single-stream token lock
 export async function speakText(text, language = 'en') {
   if (!text) return null;
   stopSpeaking();
+  const myRunId = speechRunId;
+  const controller = new AbortController();
+  currentTtsController = controller;
 
   // 1. Fetch real audio/mpeg from backend TTS
   try {
@@ -47,12 +53,21 @@ export async function speakText(text, language = 'en') {
       method: 'POST',
       headers: JSON_HEADERS,
       body: JSON.stringify({ text, language }),
+      signal: controller.signal,
     });
+    if (myRunId !== speechRunId) return null;
     if (res.ok) {
       const blob = await res.blob();
+      if (myRunId !== speechRunId) return null;
       if (blob.size > 100 && typeof Audio !== 'undefined') {
         const url = URL.createObjectURL(blob);
+        currentAudioUrl = url;
         await new Promise((resolve) => {
+          if (myRunId !== speechRunId) {
+            URL.revokeObjectURL(url);
+            resolve();
+            return;
+          }
           const audio = new Audio(url);
           currentAudio = audio;
           try {
@@ -70,24 +85,27 @@ export async function speakText(text, language = 'en') {
           } catch {
             // AudioContext optional
           }
-          audio.onended = () => {
+          const finish = () => {
+            audio.onended = null;
+            audio.onerror = null;
+            if (currentAudioUrl === url) currentAudioUrl = null;
             URL.revokeObjectURL(url);
             if (currentAudio === audio) currentAudio = null;
             resolve();
           };
-          audio.onerror = () => {
-            URL.revokeObjectURL(url);
-            if (currentAudio === audio) currentAudio = null;
-            resolve();
-          };
-          audio.play().catch(() => resolve());
+          audio.onended = finish;
+          audio.onerror = finish;
+          audio.play().catch(finish);
         });
         return url;
       }
     }
   } catch {
+    if (myRunId !== speechRunId) return null;
     // Fallback to browser SpeechSynthesis below
   }
+
+  if (myRunId !== speechRunId) return null;
 
   // 2. Browser SpeechSynthesis fallback (never oscillator beep)
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -100,6 +118,7 @@ export async function speakText(text, language = 'en') {
           window.speechSynthesis.onvoiceschanged = () => resolve();
           setTimeout(resolve, 250);
         });
+        if (myRunId !== speechRunId) return null;
         voices = window.speechSynthesis.getVoices();
       }
       const matchedVoice =
@@ -107,7 +126,12 @@ export async function speakText(text, language = 'en') {
         voices.find((v) => v.lang.toLowerCase().startsWith(language.toLowerCase()));
 
       await new Promise((resolve) => {
+        if (myRunId !== speechRunId) {
+          resolve();
+          return;
+        }
         const utter = new SpeechSynthesisUtterance(text);
+        window.__fluentApiUtterance = utter;
         utter.lang = targetBcp47;
         if (matchedVoice) utter.voice = matchedVoice;
         utter.rate = 0.92;
@@ -223,17 +247,42 @@ export const trackerApi = {
       headers: JSON_HEADERS,
       body: JSON.stringify(payload),
     }),
+  recordActivity: (payload) =>
+    request('/api/learner/activity', {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(payload),
+    }),
 };
 
 export function stopSpeaking() {
+  speechRunId += 1;
+  if (currentTtsController) {
+    try {
+      currentTtsController.abort();
+    } catch {
+      // ignore
+    }
+    currentTtsController = null;
+  }
   if (currentAudio) {
     try {
+      currentAudio.onended = null;
+      currentAudio.onerror = null;
       currentAudio.pause();
       currentAudio.currentTime = 0;
     } catch {
       // ignore
     }
     currentAudio = null;
+  }
+  if (currentAudioUrl) {
+    try {
+      URL.revokeObjectURL(currentAudioUrl);
+    } catch {
+      // ignore
+    }
+    currentAudioUrl = null;
   }
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     window.speechSynthesis.cancel();
