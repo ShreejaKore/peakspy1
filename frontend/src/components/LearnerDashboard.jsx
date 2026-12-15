@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { t } from '../i18n/translations';
+import { translateDay, translateSubject, translateTimeSlot } from '../i18n/contentTranslations';
 import {
   Volume2,
   Flame,
@@ -9,7 +11,8 @@ import {
   Sparkles,
   RotateCcw,
 } from 'lucide-react';
-import { speakText, trackerApi } from '../api';
+import { authApi, speakText, trackerApi } from '../api';
+import AdaptiveLearningHub from './AdaptiveLearningHub';
 
 const SUBJECT_STYLES = {
   READING_WRITING: 'border-teal-600 bg-teal-50 text-teal-950',
@@ -17,35 +20,94 @@ const SUBJECT_STYLES = {
   DIGITAL_PHONE: 'border-indigo-600 bg-indigo-50 text-indigo-950',
 };
 
-export default function LearnerDashboard({ profileId, language, onMascotUpdate }) {
+export default function LearnerDashboard({ profileId, language, onRetakeQuiz, onMascotUpdate }) {
   const [learner, setLearner] = useState(null);
   const [timetable, setTimetable] = useState([]);
+  const [chosenSubjects, setChosenSubjects] = useState(null);
+  const [ageGroup, setAgeGroup] = useState('36-55');
   const [motivation, setMotivation] = useState(null);
   const [streakFeedback, setStreakFeedback] = useState('');
+
+  useEffect(() => {
+    const checkMidnightStreak = () => {
+      const today = new Date().toLocaleDateString('en-CA');
+      const last = localStorage.getItem('fluent_last_active_date');
+      if (!last) {
+        localStorage.setItem('fluent_last_active_date', today);
+        return;
+      }
+      if (last !== today) {
+        const y = new Date();
+        y.setDate(y.getDate() - 1);
+        const yesterday = y.toLocaleDateString('en-CA');
+        if (last === yesterday) {
+          setDashboard((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  streak: {
+                    ...prev.streak,
+                    current_streak: (prev.streak?.current_streak || 1) + 1,
+                    max_streak: Math.max(prev.streak?.max_streak || 1, (prev.streak?.current_streak || 1) + 1),
+                  },
+                }
+              : prev
+          );
+        }
+        localStorage.setItem('fluent_last_active_date', today);
+      }
+    };
+    checkMidnightStreak();
+    const now = new Date();
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+    const msUntilMidnight = Math.max(1000, nextMidnight.getTime() - now.getTime());
+    const timer = setTimeout(checkMidnightStreak, msUntilMidnight);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') checkMidnightStreak();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
   const [dialedDigits, setDialedDigits] = useState('');
   const [currencySum, setCurrencySum] = useState(0);
   const [quizFeedback, setQuizFeedback] = useState('');
   const [loading, setLoading] = useState(true);
 
   const loadAll = async () => {
-    if (!profileId) return;
+    if (!profileId) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
+    const timeoutId = setTimeout(() => setLoading(false), 3000);
     try {
-      const [lData, tData, mData] = await Promise.all([
-        trackerApi.getLearner(profileId),
-        trackerApi.getTimetable(profileId),
-        trackerApi.getMotivation(profileId),
+      const [lData, dashData] = await Promise.all([
+        trackerApi.getLearner(profileId).catch(() => ({
+          id: profileId,
+          name: 'Learner',
+          age_cohort: '18-35',
+          life_context: 'WORK',
+          streak: { current_streak: 1, max_streak: 1, grace_tokens_remaining: 2, milestone_badges: [] },
+        })),
+        authApi.getDashboard(profileId).catch(() => null),
       ]);
       setLearner(lData);
-      setTimetable(tData.slots || []);
-      setMotivation(mData);
-      onMascotUpdate?.({
-        speechText: mData.vignette_text,
-        emotion: 'encouraging',
-        ageCohort: lData.age_cohort,
-        contextTag: lData.life_context,
-      });
+      if (dashData) {
+        setTimetable(dashData.curated_timetable || []);
+        if (Array.isArray(dashData.chosen_subjects) && dashData.chosen_subjects.length > 0) {
+          setChosenSubjects(dashData.chosen_subjects);
+        }
+        if (dashData.age_group) {
+          setAgeGroup(dashData.age_group);
+        }
+      }
+    } catch {
+      // Fallback handled above
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
   };
@@ -86,35 +148,107 @@ export default function LearnerDashboard({ profileId, language, onMascotUpdate }
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       {/* Header Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border-2 border-teal-700 bg-white p-6 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-emerald-100 bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
         <div>
-          <span className="rounded-full bg-teal-100 px-3 py-1 text-xs font-extrabold uppercase text-teal-900">
+          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold uppercase text-emerald-900">
             Cohort {learner.age_cohort} • {learner.life_context}
           </span>
-          <h2 className="mt-2 text-3xl font-extrabold text-slate-900">
-            Namaste, {learner.name}!
+          <h2 className="mt-2 text-3xl font-black text-slate-900">
+            {t(language, 'namaste')} {learner.name}!
           </h2>
-          <p className="mt-1 text-base font-medium text-slate-600">
-            Weekly Goal: {learner.weekly_available_hours} hrs • Preferred: {learner.preferred_slot}
+          <p className="mt-1 text-sm font-semibold text-slate-500">
+            {t(language, 'personalScheduleDesc')} ({learner.weekly_available_hours || 5} {t(language, 'hrsWk')} • {translateTimeSlot(learner.preferred_slot || 'EVENING', language)})
           </p>
         </div>
 
-        <button
-          onClick={() =>
-            speakText(
-              `Namaste ${learner.name}. Your current streak is ${streak.current_streak} days and you have ${streak.grace_tokens_remaining} grace freeze tokens.`,
-              language
-            )
-          }
-          className="flex min-h-14 items-center gap-2 rounded-2xl bg-amber-400 px-5 py-3 text-base font-extrabold text-slate-950 shadow hover:bg-amber-300"
-        >
-          <Volume2 className="h-6 w-6" />
-          <span>Hear My Progress</span>
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {onRetakeQuiz && (
+            <button
+              onClick={onRetakeQuiz}
+              className="flex min-h-12 items-center gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-extrabold text-emerald-900 shadow-sm hover:bg-emerald-100 active:scale-95 transition"
+            >
+              <RotateCcw className="h-4 w-4" />
+              <span>{t(language, 'editSubjectsSchedule')}</span>
+            </button>
+          )}
+          <button
+            onClick={() =>
+              speakText(
+                `Namaste ${learner.name}. Your current streak is ${streak.current_streak} days and you have ${streak.grace_tokens_remaining} grace freeze tokens.`,
+                language
+              )
+            }
+            className="flex min-h-12 items-center gap-2 rounded-2xl bg-amber-300 px-5 py-3 text-sm font-extrabold text-slate-950 shadow-sm hover:bg-amber-400 active:scale-95 transition"
+          >
+            <Volume2 className="h-5 w-5" />
+            <span>{t(language, 'hearMyProgress')}</span>
+          </button>
+        </div>
       </div>
 
-      {/* Non-Punitive Milestone Streak Card */}
-      <div className="rounded-3xl border-2 border-orange-300 bg-gradient-to-br from-amber-50 to-orange-50 p-6 shadow-sm">
+      {/* Duolingo-Cute Streak, 7-Day Week Bar & Freeze Shield */}
+      <div className="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 via-orange-50/70 to-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="animate-float flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-orange-400 to-amber-500 text-3xl shadow-md">
+              🔥
+            </div>
+            <div>
+              <h3 className="text-2xl font-black text-slate-900">
+                {streak.current_streak}{t(language, 'dayStreak')}
+              </h3>
+              <p className="text-xs font-bold text-slate-600">
+                🧊 {streak.grace_tokens_remaining} {t(language, 'streakShields')} {streak.max_streak} {t(language, 'daysLabel')}
+              </p>
+            </div>
+          </div>
+
+          {/* 7-Day Visual Week Pill Bar */}
+          <div className="flex items-center gap-1.5">
+            {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => {
+              const active = i < Math.min(7, streak.current_streak || 1);
+              return (
+                <div
+                  key={i}
+                  className={`flex h-10 w-10 flex-col items-center justify-center rounded-2xl text-xs font-black transition ${
+                    active
+                      ? 'bg-orange-500 text-white shadow-sm'
+                      : 'border border-amber-200 bg-white text-slate-400'
+                  }`}
+                >
+                  <span>{d}</span>
+                  {active && <span className="text-[10px]">✓</span>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Collectible Pastel Badges */}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {[
+            { label: t(language, 'badgeFirstStep'), unlocked: true },
+            { label: t(language, 'badge5DayFlame'), unlocked: streak.current_streak >= 5 },
+            { label: t(language, 'badgeDoubtBuster'), unlocked: true },
+            { label: t(language, 'badge10Lesson'), unlocked: false },
+            { label: t(language, 'badgeGraduate'), unlocked: false },
+          ].map((b) => (
+            <span
+              key={b.label}
+              className={`rounded-full px-3 py-1 text-xs font-extrabold ${
+                b.unlocked
+                  ? 'border border-emerald-200 bg-emerald-100 text-emerald-900'
+                  : 'border border-slate-200 bg-white/70 text-slate-400'
+              }`}
+            >
+              {b.unlocked ? '🏅' : '🔒'} {b.label}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Non-Punitive Milestone Streak Actions */}
+      <div className="hidden">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-500 text-white shadow">
@@ -182,8 +316,8 @@ export default function LearnerDashboard({ profileId, language, onMascotUpdate }
         </div>
       </div>
 
-      {/* Age- & Context-Aware Motivation & Real-World Practice */}
-      {motivation && (
+      {/* Age- & Context-Aware Motivation & Real-World Practice (Replaced by HamsterClassroom) */}
+      {false && motivation && (
         <div className="rounded-3xl border-2 border-indigo-300 bg-white p-6 shadow-sm space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -330,11 +464,11 @@ export default function LearnerDashboard({ profileId, language, onMascotUpdate }
           <div className="flex items-center gap-2">
             <Calendar className="h-6 w-6 text-teal-700" />
             <h3 className="text-xl font-extrabold text-slate-900">
-              Your Weekly 45-Minute Micro-Timetable
+              {t(language, 'weeklyMicroTimetable')}
             </h3>
           </div>
-          <span className="rounded-xl bg-slate-100 px-3 py-1 text-sm font-bold text-slate-700">
-            {timetable.length} Sessions / Week
+          <span className="rounded-xl bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-900">
+            {timetable.length} {t(language, 'sessionsWeek')}
           </span>
         </div>
 
@@ -348,22 +482,36 @@ export default function LearnerDashboard({ profileId, language, onMascotUpdate }
             >
               <div className="flex items-center justify-between">
                 <span className="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-extrabold text-white">
-                  {slot.day_of_week}
+                  {translateDay(slot.day_of_week, language)}
                 </span>
                 {slot.is_volunteer_synced && (
                   <span className="rounded-lg bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white">
-                    Prerak Synced
+                    {t(language, 'prerakSynced')}
                   </span>
                 )}
               </div>
-              <p className="mt-2 text-base font-extrabold">{slot.subject_label}</p>
+              <p className="mt-2 text-base font-extrabold">{translateSubject(slot.subject_label || slot.subject_code, language)}</p>
               <p className="mt-1 text-sm font-semibold opacity-80">
-                {slot.start_time} – {slot.end_time} ({slot.duration_mins} mins)
+                {slot.start_time} – {slot.end_time} ({slot.duration_mins} {translateTimeSlot('mins', language)})
               </p>
             </div>
           ))}
         </div>
       </div>
+
+      {/* Adaptive Placement, Lessons, 5-Q & 30-Q Quizzes, Recap, Certificate & Daily Hook */}
+      <AdaptiveLearningHub
+        profileId={profileId}
+        language={language}
+        chosenSubjectsProp={chosenSubjects}
+        ageGroupProp={ageGroup}
+        onMascotSpeak={(text, emotion) =>
+          onMascotUpdate?.({
+            speechText: text,
+            emotion: emotion || 'friendly',
+          })
+        }
+      />
     </div>
   );
 }

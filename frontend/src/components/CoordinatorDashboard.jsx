@@ -9,6 +9,9 @@ import {
   PhoneCall,
   XCircle,
   Clock,
+  Mic,
+  Search,
+  RefreshCw,
 } from 'lucide-react';
 import { trackerApi } from '../api';
 
@@ -16,6 +19,42 @@ export default function CoordinatorDashboard() {
   const [learners, setLearners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [listeningCmd, setListeningCmd] = useState(false);
+
+  const handleVoiceCommand = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      setToast('Voice commands require Chrome/Edge SpeechRecognition.');
+      return;
+    }
+    const rec = new SR();
+    rec.lang = 'en-IN';
+    rec.interimResults = false;
+    setListeningCmd(true);
+    rec.onresult = (e) => {
+      const cmd = (e.results[0]?.[0]?.transcript || '').trim();
+      setListeningCmd(false);
+      if (!cmd) return;
+      const low = cmd.toLowerCase();
+      if (low.startsWith('search ')) {
+        setSearchQuery(cmd.slice(7).trim());
+        setToast(`Filtered learners by "${cmd.slice(7).trim()}"`);
+      } else {
+        setSearchQuery(cmd);
+        setToast(`Voice command: "${cmd}"`);
+      }
+    };
+    rec.onerror = () => setListeningCmd(false);
+    rec.onend = () => setListeningCmd(false);
+    rec.start();
+  };
+
+  const filteredLearners = learners.filter((l) =>
+    !searchQuery.trim()
+      ? true
+      : (l.name || '').toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   const loadData = async () => {
     setLoading(true);

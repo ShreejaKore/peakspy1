@@ -1,6 +1,14 @@
-﻿node_modules/
-venv/
-.venv/
+﻿@"
+node_modules/
 __pycache__/
+*.pyc
 .env
+.env.*
 dist/
+build/
+*.db
+*.sqlite
+*.sqlite3
+.DS_Store
+"@ | Out-File -Encoding utf8 .gitignore; git status
+.env

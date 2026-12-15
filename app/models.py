@@ -87,6 +87,11 @@ class LearnerProfileModel(Base):
     weekly_available_hours = Column(Integer, nullable=False, default=4)
     preferred_slot = Column(String(32), nullable=False, default="EVENING")
     day_1_streak_active = Column(Boolean, default=True)
+    voice_pin = Column(String(16), nullable=True, default="1234")
+    is_verified = Column(Boolean, default=False)
+    email = Column(String(128), unique=True, index=True, nullable=True)
+    password_hash = Column(String(128), nullable=True)
+    onboarding_completed = Column(Boolean, default=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -103,13 +108,28 @@ class LearnerProfileModel(Base):
             "weekly_available_hours": self.weekly_available_hours,
             "preferred_slot": self.preferred_slot,
             "day_1_streak_active": self.day_1_streak_active,
+            "is_verified": bool(self.is_verified),
+            "email": self.email,
+            "onboarding_completed": bool(self.onboarding_completed),
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
 
 
 def init_db() -> None:
-    """Initialize database tables."""
+    """Initialize database tables and safely migrate missing columns on SQLite."""
     Base.metadata.create_all(bind=engine)
+    with engine.begin() as conn:
+        cols = [row[1] for row in conn.exec_driver_sql("PRAGMA table_info(learner_profiles)").fetchall()]
+        migrations = {
+            "voice_pin": "ALTER TABLE learner_profiles ADD COLUMN voice_pin VARCHAR(16) DEFAULT '1234'",
+            "is_verified": "ALTER TABLE learner_profiles ADD COLUMN is_verified BOOLEAN DEFAULT 0",
+            "email": "ALTER TABLE learner_profiles ADD COLUMN email VARCHAR(128)",
+            "password_hash": "ALTER TABLE learner_profiles ADD COLUMN password_hash VARCHAR(128)",
+            "onboarding_completed": "ALTER TABLE learner_profiles ADD COLUMN onboarding_completed BOOLEAN DEFAULT 1",
+        }
+        for col_name, sql_stmt in migrations.items():
+            if col_name not in cols:
+                conn.exec_driver_sql(sql_stmt)
 
 
 def get_db():

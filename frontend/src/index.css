@@ -1,9 +1,79 @@
 @import "tailwindcss";
 
+:root,
+[data-theme="light"] {
+  --bg-page: #FAF8F5;
+  --bg-card: #FFFFFF;
+  --bg-secondary: #E6F2F0;
+  --border-subtle: #E5E0D8;
+  --text-primary: #18181B;
+  --text-secondary: #52525B;
+  --color-primary: #0F766E;
+  --color-primary-hover: #115E59;
+  --color-accent: #EA580C;
+}
+
+[data-theme="dark"] {
+  --bg-page: #121417;
+  --bg-card: #1B1F24;
+  --bg-secondary: #1E292B;
+  --border-subtle: #2A3038;
+  --text-primary: #F4F4F5;
+  --text-secondary: #A1A1AA;
+  --color-primary: #2DD4BF;
+  --color-primary-hover: #14B8A6;
+  --color-accent: #FB923C;
+}
+
 @layer base {
   body {
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Kannada', 'Noto Sans Devanagari', 'Noto Sans Tamil', sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', 'Nunito', system-ui, -apple-system, 'Noto Sans Kannada', 'Noto Sans Devanagari', 'Noto Sans Tamil', sans-serif;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
+
+  h1, h2, h3, h4 {
+    font-family: 'Nunito', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes eyeBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+
+@keyframes soundRing {
+  0% { transform: scale(0.92); opacity: 0.65; }
+  100% { transform: scale(1.28); opacity: 0; }
+}
+
+@keyframes sparklePop {
+  0% { transform: scale(0.86); opacity: 0.4; }
+  60% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-float {
+  animation: floatSlow 3.4s ease-in-out infinite;
+}
+
+.animate-blink {
+  transform-origin: center;
+  animation: eyeBlink 4.2s ease-in-out infinite;
+}
+
+.animate-sound-ring {
+  animation: soundRing 1.5s ease-out infinite;
+}
+
+.animate-sparkle {
+  animation: sparklePop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media print {

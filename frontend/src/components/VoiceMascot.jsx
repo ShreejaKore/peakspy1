@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { Volume2, Mic, HelpCircle, Sparkles, X } from 'lucide-react';
-import { mascotApi, speakText, startBrowserSpeechRecognition } from '../api';
+import { Volume2, Mic, HelpCircle, Sparkles, X, Bell } from 'lucide-react';
+import { mascotApi, speakText, stopSpeaking, startBrowserSpeechRecognition } from '../api';
+import { t } from '../i18n/translations';
+import FluentMascot from './FluentMascot';
 
 const EMOTION_EMOJI = {
   friendly: '🦉',
@@ -23,6 +25,22 @@ export default function VoiceMascot({
   const [listening, setListening] = useState(false);
   const [helpLoading, setHelpLoading] = useState(false);
   const [localMessage, setLocalMessage] = useState('');
+  const [doubtOpen, setDoubtOpen] = useState(false);
+
+  const handleDoubtBell = async () => {
+    stopSpeaking();
+    const prompt = 'I paused for you—what doubt can I help with?';
+    setDoubtOpen(true);
+    setLocalMessage(prompt);
+    await speakText(prompt, language);
+  };
+
+  const handleDoubtChip = async (chipText) => {
+    setDoubtOpen(false);
+    const reply = `Sure! Let me ${chipText.toLowerCase()} for you: ${speechText || displayText}`;
+    setLocalMessage(reply);
+    await speakText(reply, language);
+  };
 
   const displayText =
     localMessage ||
@@ -119,13 +137,13 @@ export default function VoiceMascot({
         {displayText}
       </div>
 
-      <div className="mt-3 grid grid-cols-3 gap-2">
+      <div className="mt-3 grid grid-cols-4 gap-2">
         <button
           onClick={handleSpeak}
           className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl bg-teal-700 px-2 py-2 text-xs font-bold text-white hover:bg-teal-800 active:scale-95 transition"
         >
           <Volume2 className="h-5 w-5" />
-          <span>Listen</span>
+          <span>{t(language, 'listen')}</span>
         </button>
 
         <button
@@ -134,22 +152,48 @@ export default function VoiceMascot({
           className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-xs font-bold text-white active:scale-95 transition ${
             listening
               ? 'animate-pulse bg-rose-600'
-              : 'bg-emerald-700 hover:bg-emerald-800'
+              : 'bg-emerald-600 hover:bg-emerald-700'
           }`}
         >
           <Mic className="h-5 w-5" />
-          <span>{listening ? 'Listening...' : 'Speak'}</span>
+          <span>{listening ? t(language, 'listening') : t(language, 'speakToMascot')}</span>
+        </button>
+
+        <button
+          onClick={handleDoubtBell}
+          className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl bg-rose-500 px-2 py-2 text-xs font-bold text-white hover:bg-rose-600 active:scale-95 transition"
+          title="Pause mascot and ask a doubt"
+        >
+          <Bell className="h-5 w-5" />
+          <span>{t(language, 'doubtBell')}</span>
         </button>
 
         <button
           onClick={handleScreenHelp}
           disabled={helpLoading}
-          className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl bg-amber-400 px-2 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300 active:scale-95 transition"
+          className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl bg-amber-300 px-2 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-95 transition"
         >
           <HelpCircle className="h-5 w-5" />
-          <span>{helpLoading ? '...' : 'Screen Help'}</span>
+          <span>{helpLoading ? '...' : t(language, 'screenHelp')}</span>
         </button>
       </div>
+
+      {doubtOpen && (
+        <div className="mt-3 rounded-2xl border border-rose-200 bg-rose-50 p-3">
+          <p className="text-xs font-bold text-rose-900">Quick Doubt Options (or tap Speak):</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {['Explain simply', 'Repeat slowly', 'Give an example'].map((chip) => (
+              <button
+                key={chip}
+                onClick={() => handleDoubtChip(chip)}
+                className="rounded-xl bg-white px-2.5 py-1.5 text-xs font-bold text-rose-800 border border-rose-200 hover:bg-rose-100"
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

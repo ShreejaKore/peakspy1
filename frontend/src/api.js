@@ -10,35 +10,111 @@ async function request(url, options = {}) {
 }
 
 export const LANG_LABELS = {
+  en: { name: 'English', bcp47: 'en-IN' },
   kn: { name: 'ಕನ್ನಡ', bcp47: 'kn-IN' },
   hi: { name: 'हिन्दी', bcp47: 'hi-IN' },
   ta: { name: 'தமிழ்', bcp47: 'ta-IN' },
-  en: { name: 'English', bcp47: 'en-IN' },
+  te: { name: 'తెలుగు', bcp47: 'te-IN' },
+  mr: { name: 'मराठी', bcp47: 'mr-IN' },
 };
 
-// Web Speech API + Backend TTS hybrid playback
+let currentAudio = null;
+let audioCtx = null;
+let analyserNode = null;
+let freqData = null;
+
+export function getAudioAmplitude() {
+  if (analyserNode && freqData && currentAudio && !currentAudio.paused) {
+    analyserNode.getByteFrequencyData(freqData);
+    let sum = 0;
+    for (let i = 0; i < 24; i++) sum += freqData[i];
+    return Math.min(1, sum / (24 * 140));
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking) {
+    return 0.35 + 0.35 * Math.abs(Math.sin(performance.now() * 0.014));
+  }
+  return 0;
+}
+
+// Real 6-language TTS playback via POST /api/speech/tts (audio/mpeg) with SpeechSynthesis fallback
 export async function speakText(text, language = 'en') {
   if (!text) return null;
-  let audioUrl = null;
+  stopSpeaking();
+
+  // 1. Fetch real audio/mpeg from backend TTS
   try {
-    const res = await request('/api/mascot/speech/speak', {
+    const res = await fetch('/api/speech/tts', {
       method: 'POST',
       headers: JSON_HEADERS,
       body: JSON.stringify({ text, language }),
     });
-    audioUrl = res.audio_url;
+    if (res.ok) {
+      const blob = await res.blob();
+      if (blob.size > 1000 && typeof Audio !== 'undefined') {
+        const url = URL.createObjectURL(blob);
+        await new Promise((resolve) => {
+          const audio = new Audio(url);
+          currentAudio = audio;
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) {
+              if (!audioCtx) audioCtx = new Ctx();
+              if (audioCtx.state === 'suspended') audioCtx.resume();
+              const src = audioCtx.createMediaElementSource(audio);
+              analyserNode = audioCtx.createAnalyser();
+              analyserNode.fftSize = 256;
+              freqData = new Uint8Array(analyserNode.frequencyBinCount);
+              src.connect(analyserNode);
+              analyserNode.connect(audioCtx.destination);
+            }
+          } catch {
+            // AudioContext optional
+          }
+          audio.onended = () => {
+            URL.revokeObjectURL(url);
+            if (currentAudio === audio) currentAudio = null;
+            resolve();
+          };
+          audio.onerror = () => {
+            URL.revokeObjectURL(url);
+            if (currentAudio === audio) currentAudio = null;
+            resolve();
+          };
+          audio.play().catch(() => resolve());
+        });
+        return url;
+      }
+    }
   } catch {
-    // Fallback to browser Web Speech API below
+    // Fallback to browser SpeechSynthesis below
   }
 
-  // Always prefer natural browser SpeechSynthesis if available, plus play backend cached WAV if desired
+  // 2. Browser SpeechSynthesis fallback (never oscillator beep)
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try {
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = LANG_LABELS[language]?.bcp47 || 'en-IN';
-      utter.rate = 0.92;
-      window.speechSynthesis.speak(utter);
+      const targetBcp47 = LANG_LABELS[language]?.bcp47 || 'en-IN';
+      let voices = window.speechSynthesis.getVoices();
+      if (!voices.length) {
+        await new Promise((resolve) => {
+          window.speechSynthesis.onvoiceschanged = () => resolve();
+          setTimeout(resolve, 250);
+        });
+        voices = window.speechSynthesis.getVoices();
+      }
+      const matchedVoice =
+        voices.find((v) => v.lang.toLowerCase() === targetBcp47.toLowerCase()) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith(language.toLowerCase()));
+
+      await new Promise((resolve) => {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = targetBcp47;
+        if (matchedVoice) utter.voice = matchedVoice;
+        utter.rate = 0.92;
+        utter.onend = () => resolve();
+        utter.onerror = () => resolve();
+        window.speechSynthesis.speak(utter);
+      });
       return audioUrl;
     } catch {
       // ignore and try audio element
@@ -156,4 +232,118 @@ export const trackerApi = {
       headers: JSON_HEADERS,
       body: JSON.stringify(payload),
     }),
+};
+
+export function stopSpeaking() {
+  if (currentAudio) {
+    try {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    } catch {
+      // ignore
+    }
+    currentAudio = null;
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+export const adaptiveApi = {
+  verifyPin: (profileId, voicePin) =>
+    request(`/api/learners/${profileId}/verify-pin`, {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ voice_pin: voicePin }),
+    }),
+  getHookStatus: (profileId) => request(`/api/learners/${profileId}/hook-status`),
+  getDiagnostic: (profileId, subject = 'READING_WRITING') =>
+    request(`/api/adaptive/${profileId}/diagnostic?subject=${encodeURIComponent(subject)}`),
+  submitAdaptiveAnswer: (profileId, payload) =>
+    request(`/api/adaptive/${profileId}/answer`, {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(payload),
+    }),
+  getLessons: (profileId, subject = 'READING_WRITING') =>
+    request(`/api/adaptive/${profileId}/lessons?subject=${encodeURIComponent(subject)}`),
+  getLessonQuiz: (profileId, lessonId, subject = 'READING_WRITING') =>
+    request(`/api/adaptive/${profileId}/lessons/${lessonId}/quiz?subject=${encodeURIComponent(subject)}`),
+  submitLessonQuiz: (profileId, payload) =>
+    request(`/api/adaptive/${profileId}/lessons/quiz/submit`, {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(payload),
+    }),
+  getRecap: (profileId, subject = 'READING_WRITING') =>
+    request(`/api/adaptive/${profileId}/recap?subject=${encodeURIComponent(subject)}`),
+  getMilestoneExam: (profileId, subject = 'READING_WRITING') =>
+    request(`/api/adaptive/${profileId}/milestone-exam?subject=${encodeURIComponent(subject)}`),
+  submitMilestoneExam: (profileId, payload) =>
+    request(`/api/adaptive/${profileId}/milestone-exam/submit`, {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(payload),
+    }),
+  getCertificate: (profileId, subject = 'READING_WRITING') =>
+    request(`/api/adaptive/${profileId}/certificate?subject=${encodeURIComponent(subject)}`),
+  converse: (payload) =>
+    request('/api/mascot/converse', {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(payload),
+    }),
+  askDoubt: (payload) =>
+    request('/api/mascot/doubt', {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(payload),
+    }),
+  mascotChat: (payload) =>
+    request('/api/mascot/chat', {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(payload),
+    }),
+};
+
+export const authApi = {
+  register: (payload) =>
+    request('/api/auth/register', {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(payload),
+    }),
+  login: (payload) =>
+    request('/api/auth/login', {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(payload),
+    }),
+  volunteerLogin: (payload) =>
+    request('/api/auth/volunteer-login', {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(payload),
+    }),
+  completeOnboarding: (profileId, payload) =>
+    request(`/api/learners/${profileId}/complete-onboarding`, {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(payload),
+    }),
+  saveOnboarding: (payload) =>
+    request('/api/learner/onboarding', {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(payload),
+    }),
+  updateLanguage: (payload) =>
+    request('/api/learner/language', {
+      method: 'PATCH',
+      headers: JSON_HEADERS,
+      body: JSON.stringify(payload),
+    }),
+  getDashboard: (profileId) =>
+    request(`/api/learner/dashboard?profile_id=${encodeURIComponent(profileId || 'demo-shreeja-kore')}`),
 };

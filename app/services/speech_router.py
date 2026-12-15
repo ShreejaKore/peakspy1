@@ -118,6 +118,18 @@ class SpeechRouter:
                 # Log or swallow error and gracefully continue to local fallback
                 audio_bytes = None
 
+        # 2b. Try gTTS for authentic 6-language speech (en, kn, hi, ta, te, mr)
+        if not audio_bytes:
+            try:
+                from gtts import gTTS
+                import io
+                gtts_lang = language if language in {"en", "kn", "hi", "ta", "te", "mr"} else "en"
+                buf = io.BytesIO()
+                gTTS(text=text, lang=gtts_lang, slow=(speed < 0.9)).write_to_fp(buf)
+                audio_bytes = buf.getvalue()
+            except Exception:
+                audio_bytes = None
+
         # 3. Local Deterministic Synthesis Fallback
         if not audio_bytes:
             words = max(1, len(text.split()))

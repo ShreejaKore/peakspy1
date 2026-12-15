@@ -1,0 +1,145 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SPY Project Progress</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; padding: 28px; max-width: 1100px; margin: auto; }
+  h1 { color: #38bdf8; margin-bottom: 4px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; }
+  .card { background: #1e293b; padding: 18px; border-radius: 12px; border: 1px solid #334155; }
+  .card h2 { margin: 0; font-size: 28px; color: #f8fafc; }
+  .card p { margin: 4px 0 0; color: #94a3b8; font-size: 13px; }
+  .box { background: #1e293b; padding: 18px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid #334155; }
+  th { color: #94a3b8; text-transform: uppercase; font-size: 11px; }
+  code { color: #7dd3fc; }
+  ul { line-height: 1.8; margin: 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+  <h1>SPY Project - Live Progress Check</h1>
+  <p style="color:#94a3b8">Folder scanned: <code>C:\Users\Shreeja Kore\Documents\spy</code></p>
+  <div class="cards">
+    <div class="card"><h2>102</h2><p>Active Source Files</p></div>
+    <div class="card"><h2>70027</h2><p>Total Lines of Code</p></div>
+    <div class="card"><h2>2</h2><p>TODOs / Placeholder Markers</p></div>
+  </div>
+  <div class="box">
+    <h3 style="margin-top:0;color:#38bdf8">Recent Git Commits</h3>
+    <ul><li><b>d1b991b</b> - Merge Lasya&#39;s code with backend fixes <span style='color:#64748b'>(40 minutes ago)</span></li>
+<li><b>54480a1</b> - feat: add full-stack prototype for adult literacy tracker and integrate existing voice chatbot backend <span style='color:#64748b'>(43 minutes ago)</span></li>
+<li><b>94dfa94</b> - Save working backend fixes <span style='color:#64748b'>(2 days ago)</span></li>
+<li><b>56f0cff</b> - Add Voice Assistant Mascot FastAPI backend <span style='color:#64748b'>(2 weeks ago)</span></li></ul>
+  </div>
+  <div class="box">
+    <h3 style="margin-top:0;color:#38bdf8">Every File &amp; Completion Status</h3>
+    <table>
+      <thead><tr><th>File Path</th><th>Lines</th><th>Status</th><th>Last Edited</th></tr></thead>
+      <tbody><tr><td><code>.vscode\settings.json</code></td><td>3</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\data\prompts_i18n.json</code></td><td>170</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\routers\mascot.py</code></td><td>173</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\routers\tracker.py</code></td><td>441</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\routers\__init__.py</code></td><td>1</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\services\dialogue_fsm.py</code></td><td>532</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\services\dri_engine.py</code></td><td>105</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\services\entity_norm.py</code></td><td>421</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\services\motivation_engine.py</code></td><td>127</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\services\past_gen.py</code></td><td>167</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\services\prosody.py</code></td><td>133</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\services\speech_router.py</code></td><td>146</td><td><span style='color:#ef4444;font-weight:600'>Has TODOs (1)</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\services\streak_engine.py</code></td><td>138</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\services\__init__.py</code></td><td>1</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\en_2c046cef408f720a250645dd.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\en_3143282fb279e165f508f66b.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\en_3385fc7d3f0fc8be3d691d50.wav</code></td><td>1508</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\en_60eea1d5962cae70fe8065d0.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\en_748f888095b5f087346b1a06.wav</code></td><td>598</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\en_7d87ea8b829552d1ab856a34.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\en_7eda777d0df4568c4c46a585.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\en_a5acf6f9949525fb2f7aaede.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\en_b3a7b98fd3e3d269526b36f4.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\en_bbc34de8f075ca9240378bf4.wav</code></td><td>1788</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\en_d7adf0e54816234dae020170.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\en_e94dab8c509c6d9ca3983444.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\hi_00ecce0cb1a902eae950475e.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\hi_12b8fe7274f14328336b978e.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\hi_5b3a46b7618c012351e7a572.wav</code></td><td>1295</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\hi_61aa5aa20ec99daf07e4624f.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\hi_67cb21cd76b35be625478381.wav</code></td><td>2019</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\hi_7d0f1abddb1df3f6ff53db25.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\hi_ecfa873f9a4a07889a440374.wav</code></td><td>1295</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\kn_062a204af9c0a3db0471bdc9.wav</code></td><td>1086</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\kn_0891efc7aa237b104f0ea038.wav</code></td><td>1295</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\kn_0ad60b0e26ed4ff93aacdf20.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\kn_144577975be39f366bec0585.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\kn_286208807f67d578eb2c26f4.wav</code></td><td>598</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\kn_2addc38b2b54180f2423de6a.wav</code></td><td>2019</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\kn_37c461988ea2b0a16d7852b4.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\kn_4ec5028c5e1f5bd429426acb.wav</code></td><td>2019</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\kn_85926a50cfcf3b99a80d9e18.wav</code></td><td>1295</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\kn_8648334558ff2386eed2c840.wav</code></td><td>1086</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\kn_8ba78c4312220f8d3627f067.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\kn_8d46a884b46e2dc2fcd5494c.wav</code></td><td>1978</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\kn_9eb918764e1112f0f197b2c7.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\kn_f928e96d77963793220e32f5.wav</code></td><td>1163</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\ta_3df7dd6d520a555e7beae6c8.wav</code></td><td>1978</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\static\audio\ta_4e9585fffdfc33f1194dc76e.wav</code></td><td>2028</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\.gitignore</code></td><td>8</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\main.py</code></td><td>58</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\models.py</code></td><td>197</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\models_tracker.py</code></td><td>173</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\seed.py</code></td><td>269</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>app\__init__.py</code></td><td>1</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>backend\prisma\dev.db</code></td><td>448</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 23:12</td></tr>
+<tr><td><code>backend\prisma\schema.prisma</code></td><td>183</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 23:08</td></tr>
+<tr><td><code>backend\prisma\seed.js</code></td><td>339</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 23:08</td></tr>
+<tr><td><code>backend\src\config\db.js</code></td><td>7</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>28 Nov 20:03</td></tr>
+<tr><td><code>backend\src\controllers\adminController.js</code></td><td>240</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 20:38</td></tr>
+<tr><td><code>backend\src\controllers\authController.js</code></td><td>195</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 20:30</td></tr>
+<tr><td><code>backend\src\controllers\learnerController.js</code></td><td>222</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 23:08</td></tr>
+<tr><td><code>backend\src\controllers\lessonController.js</code></td><td>303</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 23:08</td></tr>
+<tr><td><code>backend\src\controllers\scheduleController.js</code></td><td>154</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 20:33</td></tr>
+<tr><td><code>backend\src\engines\driMonitor.js</code></td><td>32</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 20:27</td></tr>
+<tr><td><code>backend\src\engines\pastGen.js</code></td><td>95</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 20:27</td></tr>
+<tr><td><code>backend\src\engines\recommendationEngine.js</code></td><td>68</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 23:04</td></tr>
+<tr><td><code>backend\src\engines\streakEngine.js</code></td><td>98</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 20:27</td></tr>
+<tr><td><code>backend\src\middleware\authMiddleware.js</code></td><td>39</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 20:29</td></tr>
+<tr><td><code>backend\src\middleware\errorHandler.js</code></td><td>24</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 19:52</td></tr>
+<tr><td><code>backend\src\routes\adminRoutes.js</code></td><td>17</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 20:38</td></tr>
+<tr><td><code>backend\src\routes\authRoutes.js</code></td><td>12</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>28 Nov 20:30</td></tr>
+<tr><td><code>backend\src\routes\healthRoutes.js</code></td><td>14</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>28 Nov 19:52</td></tr>
+<tr><td><code>backend\src\routes\learnerRoutes.js</code></td><td>20</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 23:08</td></tr>
+<tr><td><code>backend\src\routes\lessonRoutes.js</code></td><td>18</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 20:36</td></tr>
+<tr><td><code>backend\src\routes\scheduleRoutes.js</code></td><td>9</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>28 Nov 20:33</td></tr>
+<tr><td><code>backend\src\app.js</code></td><td>28</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 20:38</td></tr>
+<tr><td><code>backend\.env</code></td><td>3</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>28 Nov 20:03</td></tr>
+<tr><td><code>backend\package.json</code></td><td>28</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 20:51</td></tr>
+<tr><td><code>backend\server.js</code></td><td>9</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>28 Nov 19:52</td></tr>
+<tr><td><code>backend\test_verification.js</code></td><td>177</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>28 Nov 23:11</td></tr>
+<tr><td><code>frontend\src\components\CoordinatorDashboard.jsx</code></td><td>283</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>frontend\src\components\LearnerDashboard.jsx</code></td><td>345</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>frontend\src\components\OnboardingWizard.jsx</code></td><td>577</td><td><span style='color:#ef4444;font-weight:600'>Has TODOs (1)</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>frontend\src\components\VoiceMascot.jsx</code></td><td>143</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>frontend\src\api.js</code></td><td>148</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>frontend\src\App.jsx</code></td><td>196</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>frontend\src\index.css</code></td><td>14</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>frontend\src\main.jsx</code></td><td>9</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>frontend\index.html</code></td><td>12</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>frontend\package.json</code></td><td>22</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>frontend\vite.config.js</code></td><td>23</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>tests\__pycache__\test_mascot.cpython-313.pyc</code></td><td>67</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>tests\__pycache__\test_mascot.cpython-314.pyc</code></td><td>70</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>tests\test_mascot.py</code></td><td>233</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>tests\test_tracker.py</code></td><td>82</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>.env</code></td><td>10</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>.env.example</code></td><td>10</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>.gitignore</code></td><td>6</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>12 Dec 18:57</td></tr>
+<tr><td><code>README.md</code></td><td>118</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>requirements.txt</code></td><td>9</td><td><span style='color:#f59e0b;font-weight:600'>Stub / Empty</span></td><td>12 Dec 18:56</td></tr>
+<tr><td><code>run_tests.py</code></td><td>52</td><td><span style='color:#10b981;font-weight:600'>Implemented</span></td><td>12 Dec 18:56</td></tr></tbody>
+    </table>
+  </div>
+</body>
+</html>

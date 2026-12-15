@@ -284,3 +284,31 @@ def seed_demo_data(db: Session) -> None:
             preferred_slot=item["slot"],
             batch_id="BLR_RURAL_B1",
         )
+
+    # Always ensure seeded Learner account for Shreeja Kore exists with working password
+    import hashlib
+    shreeja_hash = hashlib.sha256(b"fluent_salt::qwerty").hexdigest()
+    shreeja = db.query(LearnerProfileModel).filter(LearnerProfileModel.email == "shreejakore@gmail.com").first()
+    if not shreeja:
+        shreeja = LearnerProfileModel(
+            id="demo-shreeja-kore",
+            session_id="sess-shreeja-kore",
+            name="Shreeja Kore",
+            email="shreejakore@gmail.com",
+            password_hash=shreeja_hash,
+            age=22,
+            age_cohort="18-35",
+            primary_language="en",
+            life_context="WORK",
+            baseline_literacy="{}",
+            target_tracks=json.dumps(["READING_WRITING", "NUMERACY", "DIGITAL_PHONE"]),
+            weekly_available_hours=5,
+            preferred_slot="EVENING",
+            day_1_streak_active=True,
+            onboarding_completed=False,
+        )
+        db.add(shreeja)
+        db.commit()
+    else:
+        shreeja.password_hash = shreeja_hash
+        db.commit()
